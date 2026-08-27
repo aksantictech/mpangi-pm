@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getLogoUrl } from "@/lib/brand";
+import { getLogoIconUrl } from "@/lib/brand";
 import { AppShell } from "@/components/AppShell";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -22,7 +22,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       userName={profile?.full_name ?? user.email ?? "Utilisateur"}
       userRole={profile?.role ?? "consultation"}
       avatarUrl={profile?.avatar_url ?? null}
-      logoUrl={getLogoUrl()}
+      logoUrl={getLogoIconUrl()}
     >
       {children}
     </AppShell>

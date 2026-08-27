@@ -19,7 +19,7 @@ export function SetWinnerButton({ contractId, bidderId }: { contractId: string; 
     <button
       onClick={handleClick}
       disabled={loading}
-      className="rounded-full border border-gold-600 px-2.5 py-0.5 text-[10.5px] font-semibold text-gold-600 hover:bg-gold-100 disabled:opacity-60"
+      className="rounded-full border border-violet-600 px-2.5 py-0.5 text-[10.5px] font-semibold text-violet-600 hover:bg-violet-100 disabled:opacity-60"
     >
       {loading ? "…" : "Désigner gagnant"}
     </button>

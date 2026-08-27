@@ -3,8 +3,9 @@
 /**
  * Repère de marque animé. Si `logoUrl` est fourni (déposé par l'équipe dans
  * public/brand/logo.svg ou .png — voir lib/brand.ts), l'image réelle est
- * utilisée avec un halo doré en mouvement derrière elle. Sinon, un repère "M"
- * par défaut, avec un léger reflet animé, sert de solution transitoire.
+ * utilisée avec un halo bleu/violet en mouvement derrière elle. Sinon, un
+ * repère "M" par défaut, avec un léger reflet animé, sert de solution
+ * transitoire.
  */
 export function BrandMark({ logoUrl, size = 34 }: { logoUrl?: string | null; size?: number }) {
   if (logoUrl) {
@@ -20,7 +21,7 @@ export function BrandMark({ logoUrl, size = 34 }: { logoUrl?: string | null; siz
             content: "";
             position: absolute;
             inset: -60%;
-            background: conic-gradient(from 0deg, transparent, var(--gold-500), transparent 35%);
+            background: conic-gradient(from 0deg, transparent, var(--violet-500), var(--brand-600), transparent 45%);
             animation: brandmark-spin 5s linear infinite;
           }
           @media (prefers-reduced-motion: reduce) {
@@ -40,7 +41,7 @@ export function BrandMark({ logoUrl, size = 34 }: { logoUrl?: string | null; siz
 
   return (
     <div
-      className="brandmark-sheen relative flex flex-none items-center justify-center overflow-hidden rounded-[9px] bg-gradient-to-br from-gold-500 to-gold-600 font-display font-bold text-[#3A2A08]"
+      className="brandmark-sheen relative flex flex-none items-center justify-center overflow-hidden rounded-[9px] bg-gradient-to-br from-brand-600 to-violet-600 font-display font-bold text-white"
       style={{ width: size, height: size, fontSize: size * 0.44 }}
     >
       M

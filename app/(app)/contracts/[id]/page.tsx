@@ -121,13 +121,13 @@ export default async function ContractDetailPage({ params }: { params: { id: str
             <div
               key={b.id}
               className={`flex flex-col gap-1.5 rounded-lg border p-3 ${
-                b.is_winner ? "border-gold-600 bg-gold-100" : "border-border bg-surface-2"
+                b.is_winner ? "border-violet-600 bg-violet-100" : "border-border bg-surface-2"
               }`}
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold">{b.company_name}</span>
                 {b.is_winner ? (
-                  <span className="rounded-full bg-gold-500 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-[#3A2A08]">
+                  <span className="rounded-full bg-violet-600 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-white">
                     ★ Gagnant
                   </span>
                 ) : (

@@ -27,10 +27,10 @@ const config: Config = {
           solid: "var(--brand-solid)",
           "solid-hover": "var(--brand-solid-hover)",
         },
-        gold: {
-          600: "var(--gold-600)",
-          500: "var(--gold-500)",
-          100: "var(--gold-100)",
+        violet: {
+          600: "var(--violet-600)",
+          500: "var(--violet-500)",
+          100: "var(--violet-100)",
         },
         ok: { 600: "var(--ok-600)", 100: "var(--ok-100)" },
         warn: { 600: "var(--warn-600)", 100: "var(--warn-100)" },
@@ -41,7 +41,7 @@ const config: Config = {
         md: "10px",
       },
       boxShadow: {
-        card: "0 1px 2px rgba(14,59,77,0.06), 0 6px 20px -8px rgba(14,59,77,0.14)",
+        card: "0 1px 2px rgba(28,45,120,0.06), 0 6px 20px -8px rgba(28,45,120,0.14)",
       },
     },
   },

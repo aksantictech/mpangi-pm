@@ -10,14 +10,17 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0e3b4d",
+  themeColor: "#2f6fed",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr">
+    // Thème clair forcé pour l'instant : l'identité (logo, fond hexagonal)
+    // est pensée pour un fond clair. Retirez data-theme pour repasser au
+    // thème système (clair/sombre automatique via prefers-color-scheme).
+    <html lang="fr" data-theme="light">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

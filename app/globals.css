@@ -3,30 +3,30 @@
 @tailwind utilities;
 
 :root {
-  --bg: #edf1ec;
+  --bg: #f3f6fd;
   --surface: #ffffff;
-  --surface-2: #f5f8f3;
-  --border: #d9e1d6;
-  --border-strong: #c3cdc0;
-  --text: #182420;
-  --text-muted: #5c6b61;
-  --text-faint: #8a968c;
+  --surface-2: #eef2fc;
+  --border: #e1e8fa;
+  --border-strong: #c7d3f2;
+  --text: #121a3a;
+  --text-muted: #5b6584;
+  --text-faint: #8891ac;
 
-  --brand-900: #0e3b4d;
-  --brand-700: #155870;
-  --brand-600: #1e7490;
-  --brand-100: #dcebef;
-  --brand-50: #eff6f8;
+  --brand-900: #121a3a;
+  --brand-700: #24409e;
+  --brand-600: #2f6fed;
+  --brand-100: #e4ecfe;
+  --brand-50: #f1f5ff;
 
   /* Surface brute des CTA / de la navigation — volontairement stable dans les
      deux thèmes (contrairement à --brand-900 qui s'inverse pour rester un
      accent de texte lisible sur les fonds teintés). */
-  --brand-solid: #11455c;
-  --brand-solid-hover: #1a5b74;
+  --brand-solid: #2f6fed;
+  --brand-solid-hover: #1e56d6;
 
-  --gold-500: #e3a23c;
-  --gold-600: #c7861f;
-  --gold-100: #fbebd2;
+  --violet-500: #8177ee;
+  --violet-600: #6456da;
+  --violet-100: #eeebfe;
 
   --ok-600: #2e9563;
   --ok-100: #def3e6;
@@ -34,8 +34,8 @@
   --warn-100: #f7e9ce;
   --crit-600: #c4483f;
   --crit-100: #f8dedb;
-  --neutral2-600: #7a6aa8;
-  --neutral2-100: #e9e4f5;
+  --neutral2-600: #64748b;
+  --neutral2-100: #e7eaf3;
 
   --font-display: "Sora", "Segoe UI", system-ui, sans-serif;
   --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
@@ -44,64 +44,64 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f1713;
-    --surface: #172420;
-    --surface-2: #1c2b26;
-    --border: #2b3b34;
-    --border-strong: #3a4c44;
-    --text: #e7efe9;
-    --text-muted: #9fb0a6;
-    --text-faint: #71847a;
+    --bg: #0b1330;
+    --surface: #121b3e;
+    --surface-2: #182451;
+    --border: #26305e;
+    --border-strong: #34406f;
+    --text: #e7ecfc;
+    --text-muted: #9aa6d1;
+    --text-faint: #6e7aae;
 
-    --brand-900: #dcebef;
-    --brand-700: #8fcbe0;
-    --brand-600: #6fb9d4;
-    --brand-100: #1c3a44;
-    --brand-50: #16303a;
+    --brand-900: #dce6ff;
+    --brand-700: #9dbbff;
+    --brand-600: #7ca6ff;
+    --brand-100: #1b2c63;
+    --brand-50: #152352;
 
-    --gold-500: #e8b25c;
-    --gold-600: #f0c57c;
-    --gold-100: #3a2f16;
+    --violet-500: #9c90ff;
+    --violet-600: #b4a9ff;
+    --violet-100: #241d57;
 
     --ok-600: #5bc98e;
-    --ok-100: #1b3327;
+    --ok-100: #173b2b;
     --warn-600: #e3b24c;
     --warn-100: #3a2f14;
     --crit-600: #e38178;
     --crit-100: #3c211f;
-    --neutral2-600: #b3a2e0;
-    --neutral2-100: #2a2540;
+    --neutral2-600: #b8c2e0;
+    --neutral2-100: #232c56;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #0f1713;
-  --surface: #172420;
-  --surface-2: #1c2b26;
-  --border: #2b3b34;
-  --border-strong: #3a4c44;
-  --text: #e7efe9;
-  --text-muted: #9fb0a6;
-  --text-faint: #71847a;
+  --bg: #0b1330;
+  --surface: #121b3e;
+  --surface-2: #182451;
+  --border: #26305e;
+  --border-strong: #34406f;
+  --text: #e7ecfc;
+  --text-muted: #9aa6d1;
+  --text-faint: #6e7aae;
 
-  --brand-900: #dcebef;
-  --brand-700: #8fcbe0;
-  --brand-600: #6fb9d4;
-  --brand-100: #1c3a44;
-  --brand-50: #16303a;
+  --brand-900: #dce6ff;
+  --brand-700: #9dbbff;
+  --brand-600: #7ca6ff;
+  --brand-100: #1b2c63;
+  --brand-50: #152352;
 
-  --gold-500: #e8b25c;
-  --gold-600: #f0c57c;
-  --gold-100: #3a2f16;
+  --violet-500: #9c90ff;
+  --violet-600: #b4a9ff;
+  --violet-100: #241d57;
 
   --ok-600: #5bc98e;
-  --ok-100: #1b3327;
+  --ok-100: #173b2b;
   --warn-600: #e3b24c;
   --warn-100: #3a2f14;
   --crit-600: #e38178;
   --crit-100: #3c211f;
-  --neutral2-600: #b3a2e0;
-  --neutral2-100: #2a2540;
+  --neutral2-600: #b8c2e0;
+  --neutral2-100: #232c56;
 }
 
 * {

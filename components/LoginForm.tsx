@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { BrandMark } from "@/components/BrandMark";
+import { HexBackground } from "@/components/HexBackground";
 
 export function LoginForm({ logoUrl }: { logoUrl: string | null }) {
   const router = useRouter();
@@ -43,16 +44,23 @@ export function LoginForm({ logoUrl }: { logoUrl: string | null }) {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-bg px-4">
-      <div className="w-full max-w-sm rounded-md border border-border bg-surface p-7 shadow-card">
-        <div className="mb-6 flex items-center gap-2.5">
-          <BrandMark logoUrl={logoUrl} size={36} />
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-bg px-4 py-10">
+      <HexBackground variant="vivid" />
+
+      {logoUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={logoUrl} alt="Mpangi·PM — Passation de marché" className="relative mb-7 w-[190px] max-w-full" />
+      ) : (
+        <div className="relative mb-7 flex items-center gap-2.5">
+          <BrandMark size={40} />
           <div>
-            <div className="font-display text-lg font-semibold">Mpangi·PM</div>
+            <div className="font-display text-xl font-semibold">Mpangi·PM</div>
             <div className="text-xs text-text-faint">Passation des marchés</div>
           </div>
         </div>
+      )}
 
+      <div className="relative w-full max-w-sm rounded-md border border-border bg-surface/90 p-7 shadow-card backdrop-blur-sm">
         <h1 className="mb-1 font-display text-[17px] font-semibold">
           {mode === "signin" ? "Connexion" : "Créer un compte"}
         </h1>

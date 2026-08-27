@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { ProfileMenu } from "@/components/ProfileMenu";
 import { NotificationBell } from "@/components/NotificationBell";
+import { HexBackground } from "@/components/HexBackground";
 
 const NAV = [
   { href: "/dashboard", label: "Tableau de bord", group: "Pilotage" },
@@ -59,15 +60,15 @@ export function AppShell({
       )}
 
       <aside
-        className={`fixed z-40 flex h-screen w-[232px] flex-col gap-6 bg-brand-solid p-4 text-[#EAF3F6] transition-transform md:static md:translate-x-0 ${
+        className={`fixed z-40 flex h-screen w-[232px] flex-col gap-6 border-r border-border bg-surface p-4 transition-transform md:static md:translate-x-0 ${
           menuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div className="flex items-center gap-2.5 px-2 py-1">
           <BrandMark logoUrl={logoUrl} />
           <div>
-            <div className="font-display text-[16.5px] font-semibold text-white">Mpangi·PM</div>
-            <span className="block text-[11px] uppercase tracking-wide text-[#9FC3CE]">
+            <div className="font-display text-[16.5px] font-semibold text-text">Mpangi·PM</div>
+            <span className="block text-[11px] uppercase tracking-wide text-text-faint">
               Passation des marchés
             </span>
           </div>
@@ -76,7 +77,7 @@ export function AppShell({
         <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto">
           {Object.entries(grouped).map(([group, items]) => (
             <div key={group}>
-              <div className="px-2.5 pb-1.5 pt-3.5 text-[10.5px] uppercase tracking-wider text-[#7FA4AE]">
+              <div className="px-2.5 pb-1.5 pt-3.5 text-[10.5px] uppercase tracking-wider text-text-faint">
                 {group}
               </div>
               {items.map((item) => {
@@ -88,8 +89,8 @@ export function AppShell({
                     onClick={() => setMenuOpen(false)}
                     className={`block rounded-lg px-2.5 py-2 text-[13.6px] font-medium ${
                       active
-                        ? "bg-gold-500 font-semibold text-[#3A2A08]"
-                        : "text-[#C7DEE3] hover:bg-white/10 hover:text-white"
+                        ? "bg-brand-100 font-semibold text-brand-700"
+                        : "text-text-muted hover:bg-surface-2 hover:text-text"
                     }`}
                   >
                     {item.label}
@@ -100,10 +101,10 @@ export function AppShell({
           ))}
         </nav>
 
-        <div className="px-2 text-[11.5px] text-[#6E97A1]">RDC · Kinshasa · v1.0 — MVP</div>
+        <div className="px-2 text-[11.5px] text-text-faint">RDC · Kinshasa · v1.0 — MVP</div>
       </aside>
 
-      <div className="flex min-w-0 flex-col">
+      <div className="relative flex min-w-0 flex-col">
         <header className="sticky top-0 z-10 flex items-center gap-3.5 border-b border-border bg-surface px-4 py-3 md:px-6">
           <button
             className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface-2 md:hidden"
@@ -129,7 +130,10 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="flex-1 px-4 py-5 md:px-6">{children}</main>
+        <div className="relative flex-1 overflow-hidden">
+          <HexBackground variant="subtle" />
+          <main className="relative px-4 py-5 md:px-6">{children}</main>
+        </div>
       </div>
     </div>
   );
