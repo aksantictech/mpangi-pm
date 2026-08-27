@@ -50,8 +50,10 @@ export function AppShell({
     return acc;
   }, {});
 
+  const firstName = userName.split(" ")[0];
+
   return (
-    <div className="grid min-h-screen grid-cols-1 md:grid-cols-[232px_1fr]">
+    <div className="grid min-h-screen grid-cols-1 md:grid-cols-[240px_1fr]">
       {menuOpen && (
         <div
           className="fixed inset-0 z-30 bg-black/40 md:hidden"
@@ -60,15 +62,15 @@ export function AppShell({
       )}
 
       <aside
-        className={`fixed z-40 flex h-screen w-[232px] flex-col gap-6 border-r border-border bg-surface p-4 transition-transform md:static md:translate-x-0 ${
+        className={`fixed z-40 flex h-screen w-[240px] flex-col gap-6 bg-sidebar p-4 transition-transform md:static md:translate-x-0 ${
           menuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div className="flex items-center gap-2.5 px-2 py-1">
           <BrandMark logoUrl={logoUrl} />
           <div>
-            <div className="font-display text-[16.5px] font-semibold text-text">Mpangi·PM</div>
-            <span className="block text-[11px] uppercase tracking-wide text-text-faint">
+            <div className="font-display text-[16.5px] font-semibold text-white">Mpangi·PM</div>
+            <span className="block text-[11px] uppercase tracking-wide text-[#8CA1E0]">
               Passation des marchés
             </span>
           </div>
@@ -77,7 +79,7 @@ export function AppShell({
         <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto">
           {Object.entries(grouped).map(([group, items]) => (
             <div key={group}>
-              <div className="px-2.5 pb-1.5 pt-3.5 text-[10.5px] uppercase tracking-wider text-text-faint">
+              <div className="px-2.5 pb-1.5 pt-3.5 text-[10.5px] uppercase tracking-wider text-[#6E7EB8]">
                 {group}
               </div>
               {items.map((item) => {
@@ -89,8 +91,8 @@ export function AppShell({
                     onClick={() => setMenuOpen(false)}
                     className={`block rounded-lg px-2.5 py-2 text-[13.6px] font-medium ${
                       active
-                        ? "bg-brand-100 font-semibold text-brand-700"
-                        : "text-text-muted hover:bg-surface-2 hover:text-text"
+                        ? "bg-brand-solid font-semibold text-white shadow-sm"
+                        : "text-[#B7C2EA] hover:bg-sidebar-2 hover:text-white"
                     }`}
                   >
                     {item.label}
@@ -101,7 +103,7 @@ export function AppShell({
           ))}
         </nav>
 
-        <div className="px-2 text-[11.5px] text-text-faint">RDC · Kinshasa · v1.0 — MVP</div>
+        <div className="px-2 text-[11.5px] text-[#5C6CA0]">RDC · Kinshasa · v1.0 — MVP</div>
       </aside>
 
       <div className="relative flex min-w-0 flex-col">
@@ -126,6 +128,9 @@ export function AppShell({
               {online ? "En ligne · synchronisé" : "Hors connexion · en attente de synchro"}
             </div>
             <NotificationBell />
+            <span className="hidden text-sm font-semibold sm:inline">
+              Bienvenue, <span className="text-brand-700">{firstName}</span>
+            </span>
             <ProfileMenu userName={userName} userRole={userRole} avatarUrl={avatarUrl} />
           </div>
         </header>

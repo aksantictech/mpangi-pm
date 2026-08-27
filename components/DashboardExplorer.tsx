@@ -17,9 +17,21 @@ const QUICK_FILTERS: { key: Quick; label: string }[] = [
   { key: "cloture", label: "Clôturés" },
 ];
 
+const MONTHS = [
+  "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
+  "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre",
+];
+
 export function DashboardExplorer({ contracts }: { contracts: ContractWithDelay[] }) {
   const [quick, setQuick] = useState<Quick>("tous");
   const [query, setQuery] = useState("");
+  const [year, setYear] = useState("");
+  const [month, setMonth] = useState("");
+
+  const years = useMemo(() => {
+    const set = new Set(contracts.map((c) => new Date(c.due_date).getFullYear()));
+    return Array.from(set).sort((a, b) => b - a);
+  }, [contracts]);
 
   const counts = useMemo(() => {
     const c: Record<Quick, number> = { tous: contracts.length, en_retard: 0, a_surveiller: 0, en_cours: 0, cloture: 0 };
@@ -37,6 +49,9 @@ export function DashboardExplorer({ contracts }: { contracts: ContractWithDelay[
     if (quick === "en_retard") rows = rows.filter((r) => r.delay_bucket === "en_retard");
     else if (quick !== "tous") rows = rows.filter((r) => r.status === (quick as ContractStatus));
 
+    if (year) rows = rows.filter((r) => new Date(r.due_date).getFullYear() === Number(year));
+    if (month) rows = rows.filter((r) => new Date(r.due_date).getMonth() === Number(month));
+
     if (query.trim()) {
       const q = query.toLowerCase();
       rows = rows.filter(
@@ -47,7 +62,7 @@ export function DashboardExplorer({ contracts }: { contracts: ContractWithDelay[
       );
     }
     return rows;
-  }, [contracts, quick, query]);
+  }, [contracts, quick, query, year, month]);
 
   return (
     <div className="overflow-hidden rounded-md border border-border bg-surface shadow-card">
@@ -61,6 +76,22 @@ export function DashboardExplorer({ contracts }: { contracts: ContractWithDelay[
             className="w-full bg-transparent text-sm outline-none"
           />
         </div>
+        <select value={year} onChange={(e) => setYear(e.target.value)} className="rounded-lg border border-border-strong bg-surface px-2.5 py-1.5 text-xs">
+          <option value="">Toutes les années</option>
+          {years.map((y) => (
+            <option key={y} value={y}>
+              {y}
+            </option>
+          ))}
+        </select>
+        <select value={month} onChange={(e) => setMonth(e.target.value)} className="rounded-lg border border-border-strong bg-surface px-2.5 py-1.5 text-xs">
+          <option value="">Tous les mois</option>
+          {MONTHS.map((m, i) => (
+            <option key={m} value={i}>
+              {m}
+            </option>
+          ))}
+        </select>
         <div className="flex flex-wrap gap-1.5">
           {QUICK_FILTERS.map((f) => (
             <button

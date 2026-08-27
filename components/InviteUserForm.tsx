@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { inviteUser } from "@/app/actions/org";
+import type { Department } from "@/types/database";
 
 const ROLE_OPTIONS = [
   { value: "consultation", label: "Consultation" },
@@ -11,7 +12,13 @@ const ROLE_OPTIONS = [
   { value: "admin", label: "Administrateur" },
 ];
 
-export function InviteUserForm({ serviceRoleConfigured }: { serviceRoleConfigured: boolean }) {
+export function InviteUserForm({
+  serviceRoleConfigured,
+  departments,
+}: {
+  serviceRoleConfigured: boolean;
+  departments: Department[];
+}) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -37,13 +44,23 @@ export function InviteUserForm({ serviceRoleConfigured }: { serviceRoleConfigure
     <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-2.5">
       {!serviceRoleConfigured && (
         <p className="rounded-lg bg-warn-100 px-3 py-2 text-xs text-warn-600">
-          Invitation par e-mail désactivée : `SUPABASE_SERVICE_ROLE_KEY` n'est pas configurée (voir README). Les
-          utilisateurs peuvent en attendant créer leur propre accès depuis la page de connexion.
+          Invitation par e-mail désactivée : `SUPABASE_SERVICE_ROLE_KEY` n'est pas configurée (voir README). Créez le
+          compte manuellement dans Supabase Auth, puis attribuez-lui un rôle ci-dessous.
         </p>
       )}
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-        <input name="full_name" placeholder="Nom complet" className={input} />
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <input name="first_name" placeholder="Prénom" className={input} />
+        <input name="last_name" placeholder="Nom" className={input} />
         <input name="email" type="email" required placeholder="E-mail *" className={input} />
+        <input name="phone" placeholder="Téléphone" className={input} />
+        <select name="department_id" className={input}>
+          <option value="">Service — optionnel</option>
+          {departments.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.name}
+            </option>
+          ))}
+        </select>
         <select name="role" defaultValue="consultation" className={input}>
           {ROLE_OPTIONS.map((r) => (
             <option key={r.value} value={r.value}>
@@ -51,14 +68,14 @@ export function InviteUserForm({ serviceRoleConfigured }: { serviceRoleConfigure
             </option>
           ))}
         </select>
-        <button
-          type="submit"
-          disabled={loading}
-          className="rounded-lg bg-brand-solid px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-solid-hover disabled:opacity-60"
-        >
-          {loading ? "Envoi…" : "+ Inviter"}
-        </button>
       </div>
+      <button
+        type="submit"
+        disabled={loading}
+        className="self-start rounded-lg bg-brand-solid px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-brand-solid-hover disabled:opacity-60"
+      >
+        {loading ? "Envoi…" : "+ Inviter l'utilisateur"}
+      </button>
       {error && <p className="text-xs text-crit-600">{error}</p>}
       {info && <p className="text-xs text-ok-600">{info}</p>}
     </form>

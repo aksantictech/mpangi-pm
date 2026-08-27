@@ -18,6 +18,57 @@ async function requireAdmin() {
   return { ok: true as const };
 }
 
+// ============================================================================
+// Services (départements)
+// ============================================================================
+export async function createDepartment(formData: FormData): Promise<ActionResult> {
+  const supabase = createClient();
+  const name = String(formData.get("name") ?? "").trim();
+  if (!name) return { error: "Le nom du service est obligatoire." };
+
+  const { error } = await supabase.from("departments").insert({ name });
+  if (error) return { error: friendlyErrorMessage(error.message) };
+
+  revalidatePath("/responsibles");
+  return {};
+}
+
+export async function updateDepartment(id: string, formData: FormData): Promise<ActionResult> {
+  const supabase = createClient();
+  const name = String(formData.get("name") ?? "").trim();
+  if (!name) return { error: "Le nom du service est obligatoire." };
+
+  const { error } = await supabase.from("departments").update({ name }).eq("id", id);
+  if (error) return { error: friendlyErrorMessage(error.message) };
+
+  revalidatePath("/responsibles");
+  return {};
+}
+
+export async function toggleDepartmentActive(id: string, active: boolean): Promise<ActionResult> {
+  const supabase = createClient();
+  const { error } = await supabase.from("departments").update({ active }).eq("id", id);
+  if (error) return { error: friendlyErrorMessage(error.message) };
+  revalidatePath("/responsibles");
+  return {};
+}
+
+export async function deleteDepartment(id: string): Promise<ActionResult> {
+  const supabase = createClient();
+  const { error } = await supabase.from("departments").delete().eq("id", id);
+  if (error)
+    return {
+      error: error.message.includes("foreign key")
+        ? "Ce service est encore utilisé par des marchés ou responsables — désactivez-le plutôt que de le supprimer."
+        : friendlyErrorMessage(error.message),
+    };
+  revalidatePath("/responsibles");
+  return {};
+}
+
+// ============================================================================
+// Responsables
+// ============================================================================
 export async function createResponsible(formData: FormData): Promise<ActionResult> {
   const supabase = createClient();
   const full_name = String(formData.get("full_name") ?? "").trim();
@@ -36,18 +87,171 @@ export async function createResponsible(formData: FormData): Promise<ActionResul
   return {};
 }
 
-export async function createDepartment(formData: FormData): Promise<ActionResult> {
+export async function updateResponsible(id: string, formData: FormData): Promise<ActionResult> {
   const supabase = createClient();
-  const name = String(formData.get("name") ?? "").trim();
-  if (!name) return { error: "Le nom du service est obligatoire." };
+  const full_name = String(formData.get("full_name") ?? "").trim();
+  if (!full_name) return { error: "Le nom est obligatoire." };
 
-  const { error } = await supabase.from("departments").insert({ name });
+  const { error } = await supabase
+    .from("responsibles")
+    .update({
+      full_name,
+      function_title: String(formData.get("function_title") ?? "") || null,
+      department_id: String(formData.get("department_id") ?? "") || null,
+      phone: String(formData.get("phone") ?? "") || null,
+      email: String(formData.get("email") ?? "") || null,
+    })
+    .eq("id", id);
   if (error) return { error: friendlyErrorMessage(error.message) };
 
   revalidatePath("/responsibles");
   return {};
 }
 
+export async function toggleResponsibleActive(id: string, active: boolean): Promise<ActionResult> {
+  const supabase = createClient();
+  const { error } = await supabase.from("responsibles").update({ active }).eq("id", id);
+  if (error) return { error: friendlyErrorMessage(error.message) };
+  revalidatePath("/responsibles");
+  return {};
+}
+
+export async function deleteResponsible(id: string): Promise<ActionResult> {
+  const supabase = createClient();
+  const { error } = await supabase.from("responsibles").delete().eq("id", id);
+  if (error)
+    return {
+      error: error.message.includes("foreign key")
+        ? "Ce responsable est encore assigné à des marchés — désactivez-le plutôt que de le supprimer."
+        : friendlyErrorMessage(error.message),
+    };
+  revalidatePath("/responsibles");
+  return {};
+}
+
+// ============================================================================
+// Fournisseurs (providers)
+// ============================================================================
+export async function createProvider(formData: FormData): Promise<ActionResult> {
+  const supabase = createClient();
+  const name = String(formData.get("name") ?? "").trim();
+  if (!name) return { error: "Le nom du fournisseur est obligatoire." };
+
+  const { data, error } = await supabase
+    .from("providers")
+    .insert({
+      name,
+      responsible_name: String(formData.get("responsible_name") ?? "") || null,
+      email: String(formData.get("email") ?? "") || null,
+      phone: String(formData.get("phone") ?? "") || null,
+      address: String(formData.get("address") ?? "") || null,
+      notes: String(formData.get("notes") ?? "") || null,
+      logo_url: String(formData.get("logo_url") ?? "") || null,
+    })
+    .select("id")
+    .single();
+  if (error) return { error: friendlyErrorMessage(error.message) };
+
+  revalidatePath("/responsibles");
+  revalidatePath("/contracts/new");
+  return { id: data.id as string };
+}
+
+export async function updateProvider(id: string, formData: FormData): Promise<ActionResult> {
+  const supabase = createClient();
+  const name = String(formData.get("name") ?? "").trim();
+  if (!name) return { error: "Le nom du fournisseur est obligatoire." };
+
+  const logoUrl = String(formData.get("logo_url") ?? "");
+
+  const { error } = await supabase
+    .from("providers")
+    .update({
+      name,
+      responsible_name: String(formData.get("responsible_name") ?? "") || null,
+      email: String(formData.get("email") ?? "") || null,
+      phone: String(formData.get("phone") ?? "") || null,
+      address: String(formData.get("address") ?? "") || null,
+      notes: String(formData.get("notes") ?? "") || null,
+      ...(logoUrl ? { logo_url: logoUrl } : {}),
+    })
+    .eq("id", id);
+  if (error) return { error: friendlyErrorMessage(error.message) };
+
+  revalidatePath("/responsibles");
+  return {};
+}
+
+export async function toggleProviderActive(id: string, active: boolean): Promise<ActionResult> {
+  const supabase = createClient();
+  const { error } = await supabase.from("providers").update({ active }).eq("id", id);
+  if (error) return { error: friendlyErrorMessage(error.message) };
+  revalidatePath("/responsibles");
+  return {};
+}
+
+export async function deleteProvider(id: string): Promise<ActionResult> {
+  const supabase = createClient();
+  const { error } = await supabase.from("providers").delete().eq("id", id);
+  if (error)
+    return {
+      error: error.message.includes("foreign key")
+        ? "Ce fournisseur est référencé sur un marché — désactivez-le plutôt que de le supprimer."
+        : friendlyErrorMessage(error.message),
+    };
+  revalidatePath("/responsibles");
+  return {};
+}
+
+// ============================================================================
+// Types de marché (catégories) — gérés depuis /admin
+// ============================================================================
+export async function createContractType(formData: FormData): Promise<ActionResult> {
+  const guard = await requireAdmin();
+  if (!guard.ok) return { error: guard.error };
+
+  const supabase = createClient();
+  const name = String(formData.get("name") ?? "").trim();
+  if (!name) return { error: "Le nom du type est obligatoire." };
+
+  const { error } = await supabase.from("contract_types").insert({ name });
+  if (error) return { error: friendlyErrorMessage(error.message) };
+
+  revalidatePath("/admin");
+  revalidatePath("/contracts/new");
+  return {};
+}
+
+export async function toggleContractTypeActive(id: string, active: boolean): Promise<ActionResult> {
+  const guard = await requireAdmin();
+  if (!guard.ok) return { error: guard.error };
+
+  const supabase = createClient();
+  const { error } = await supabase.from("contract_types").update({ active }).eq("id", id);
+  if (error) return { error: friendlyErrorMessage(error.message) };
+  revalidatePath("/admin");
+  return {};
+}
+
+export async function deleteContractType(id: string): Promise<ActionResult> {
+  const guard = await requireAdmin();
+  if (!guard.ok) return { error: guard.error };
+
+  const supabase = createClient();
+  const { error } = await supabase.from("contract_types").delete().eq("id", id);
+  if (error)
+    return {
+      error: error.message.includes("foreign key")
+        ? "Ce type est encore utilisé par des marchés — désactivez-le plutôt que de le supprimer."
+        : friendlyErrorMessage(error.message),
+    };
+  revalidatePath("/admin");
+  return {};
+}
+
+// ============================================================================
+// Notifications
+// ============================================================================
 export async function markNotificationRead(notificationId: string): Promise<ActionResult> {
   const supabase = createClient();
   const { error } = await supabase.from("notifications").update({ read: true }).eq("id", notificationId);
@@ -56,9 +260,73 @@ export async function markNotificationRead(notificationId: string): Promise<Acti
   return {};
 }
 
+// ============================================================================
+// Administration des utilisateurs
+// ============================================================================
 export async function updateUserRole(profileId: string, role: string): Promise<ActionResult> {
   const supabase = createClient();
   const { error } = await supabase.from("profiles").update({ role }).eq("id", profileId);
+  if (error) return { error: friendlyErrorMessage(error.message) };
+  revalidatePath("/admin");
+  return {};
+}
+
+export async function updateUserRoleLabel(profileId: string, label: string): Promise<ActionResult> {
+  const guard = await requireAdmin();
+  if (!guard.ok) return { error: guard.error };
+
+  const supabase = createClient();
+  const { error } = await supabase
+    .from("profiles")
+    .update({ custom_role_label: label || null })
+    .eq("id", profileId);
+  if (error) return { error: friendlyErrorMessage(error.message) };
+  revalidatePath("/admin");
+  return {};
+}
+
+export async function updateUserDetails(profileId: string, formData: FormData): Promise<ActionResult> {
+  const guard = await requireAdmin();
+  if (!guard.ok) return { error: guard.error };
+
+  const supabase = createClient();
+  const first_name = String(formData.get("first_name") ?? "").trim();
+  const last_name = String(formData.get("last_name") ?? "").trim();
+  const full_name = [first_name, last_name].filter(Boolean).join(" ").trim();
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({
+      first_name: first_name || null,
+      last_name: last_name || null,
+      full_name: full_name || undefined,
+      phone: String(formData.get("phone") ?? "") || null,
+      department_id: String(formData.get("department_id") ?? "") || null,
+    })
+    .eq("id", profileId);
+  if (error) return { error: friendlyErrorMessage(error.message) };
+
+  revalidatePath("/admin");
+  return {};
+}
+
+export async function toggleUserActive(profileId: string, active: boolean): Promise<ActionResult> {
+  const guard = await requireAdmin();
+  if (!guard.ok) return { error: guard.error };
+
+  const supabase = createClient();
+  const { error } = await supabase.from("profiles").update({ active }).eq("id", profileId);
+  if (error) return { error: friendlyErrorMessage(error.message) };
+  revalidatePath("/admin");
+  return {};
+}
+
+export async function toggleUserArchived(profileId: string, archived: boolean): Promise<ActionResult> {
+  const guard = await requireAdmin();
+  if (!guard.ok) return { error: guard.error };
+
+  const supabase = createClient();
+  const { error } = await supabase.from("profiles").update({ archived }).eq("id", profileId);
   if (error) return { error: friendlyErrorMessage(error.message) };
   revalidatePath("/admin");
   return {};
@@ -71,7 +339,7 @@ export async function inviteUser(formData: FormData): Promise<ActionResult> {
   if (!hasServiceRoleKey()) {
     return {
       error:
-        "Invitation par e-mail non configurée : ajoutez SUPABASE_SERVICE_ROLE_KEY dans .env.local (voir README) pour l'activer. En attendant, la personne peut créer son propre accès depuis /login.",
+        "Invitation par e-mail non configurée : ajoutez SUPABASE_SERVICE_ROLE_KEY dans .env.local (voir README) pour l'activer. En attendant, créez le compte manuellement dans Supabase Auth puis attribuez-lui un rôle ici.",
     };
   }
 
@@ -79,17 +347,24 @@ export async function inviteUser(formData: FormData): Promise<ActionResult> {
   if (!admin) return { error: "Client d'administration Supabase indisponible." };
 
   const email = String(formData.get("email") ?? "").trim();
-  const full_name = String(formData.get("full_name") ?? "").trim();
+  const first_name = String(formData.get("first_name") ?? "").trim();
+  const last_name = String(formData.get("last_name") ?? "").trim();
+  const full_name = [first_name, last_name].filter(Boolean).join(" ").trim() || email;
   const role = String(formData.get("role") ?? "consultation");
+  const phone = String(formData.get("phone") ?? "") || null;
+  const department_id = String(formData.get("department_id") ?? "") || null;
   if (!email) return { error: "L'e-mail est obligatoire." };
 
   const { data, error } = await admin.auth.admin.inviteUserByEmail(email, {
-    data: { full_name: full_name || email },
+    data: { full_name },
   });
   if (error) return { error: friendlyErrorMessage(error.message) };
 
   if (data.user) {
-    await admin.from("profiles").update({ role, full_name: full_name || email }).eq("id", data.user.id);
+    await admin
+      .from("profiles")
+      .update({ role, full_name, first_name: first_name || null, last_name: last_name || null, phone, department_id })
+      .eq("id", data.user.id);
   }
 
   revalidatePath("/admin");

@@ -6,8 +6,9 @@ import { StatusSelect } from "@/components/StatusSelect";
 import { PaymentForm } from "@/components/PaymentForm";
 import { BidderForm } from "@/components/BidderForm";
 import { SetWinnerButton } from "@/components/SetWinnerButton";
+import { PrintButton } from "@/components/PrintButton";
 import { formatAmount, formatDate } from "@/lib/format";
-import type { AuditLog, Bidder, ContractWithDelay, Payment } from "@/types/database";
+import type { AuditLog, Bidder, ContractWithDelay, Payment, Provider } from "@/types/database";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,7 @@ export default async function ContractDetailPage({ params }: { params: { id: str
   const { data: contract } = await supabase
     .from("v_contracts_delay")
     .select(
-      "*, departments:department_id(id, name), responsibles:primary_responsible_id(id, full_name, phone, email)"
+      "*, departments:department_id(id, name), responsibles:primary_responsible_id(id, full_name, phone, email), contract_types:category_id(id, name)"
     )
     .eq("id", params.id)
     .maybeSingle();
@@ -34,13 +35,12 @@ export default async function ContractDetailPage({ params }: { params: { id: str
 
   const c = contract as ContractWithDelay;
 
-  const [{ data: bidders }, { data: payments }, { data: logs }] = await Promise.all([
+  const [{ data: bidders }, { data: payments }, { data: logs }, { data: providers }] = await Promise.all([
     supabase.from("bidders").select("*").eq("contract_id", c.id).order("offer_amount", { ascending: true }),
     supabase.from("payments").select("*").eq("contract_id", c.id).order("payment_date", { ascending: false }),
     supabase.from("audit_logs").select("*").eq("contract_id", c.id).order("created_at", { ascending: false }).limit(10),
+    supabase.from("providers").select("*").eq("active", true).order("name"),
   ]);
-
-  const winner = (bidders as Bidder[] | null)?.find((b) => b.is_winner);
 
   return (
     <div className="flex flex-col gap-4">
@@ -53,10 +53,12 @@ export default async function ContractDetailPage({ params }: { params: { id: str
           <div className="mt-2.5 flex flex-wrap items-center gap-2">
             <StatusChip status={c.status} />
             <DelayChip bucket={c.delay_bucket} daysRemaining={c.days_remaining} daysLate={c.days_late} />
-            <StatusSelect contractId={c.id} status={c.status} />
+            <span className="no-print">
+              <StatusSelect contractId={c.id} status={c.status} />
+            </span>
           </div>
         </div>
-        <div className="flex flex-wrap gap-6">
+        <div className="flex flex-wrap items-start gap-6">
           <Stat label="Échéance contractuelle" value={formatDate(c.due_date)} />
           <Stat
             label={c.delay_bucket === "en_retard" ? "Retard" : "Jours restants"}
@@ -65,6 +67,7 @@ export default async function ContractDetailPage({ params }: { params: { id: str
           />
           <Stat label="Responsable principal" value={c.responsibles?.full_name ?? "—"} mono={false} />
           <Stat label="Solde restant" value={formatAmount(c.balance, c.currency)} critical={c.balance > 0} />
+          <PrintButton label="Imprimer" />
         </div>
       </div>
 
@@ -74,7 +77,7 @@ export default async function ContractDetailPage({ params }: { params: { id: str
             <h3 className="text-[14.5px] font-semibold">Informations du marché</h3>
           </div>
           <dl className="p-4">
-            <Row k="Type / catégorie" v={c.category ?? "—"} />
+            <Row k="Type / catégorie" v={c.contract_types?.name ?? "—"} />
             <Row k="Service concerné" v={c.departments?.name ?? "—"} />
             <Row k="Date de lancement" v={formatDate(c.launch_date)} mono />
             <Row k="Date de signature" v={formatDate(c.signature_date)} mono />
@@ -107,7 +110,9 @@ export default async function ContractDetailPage({ params }: { params: { id: str
               </div>
             ))}
             {(!payments || payments.length === 0) && <p className="text-sm text-text-faint">Aucun paiement enregistré.</p>}
-            <PaymentForm contractId={c.id} />
+            <div className="no-print">
+              <PaymentForm contractId={c.id} />
+            </div>
           </div>
         </div>
       </div>
@@ -131,7 +136,9 @@ export default async function ContractDetailPage({ params }: { params: { id: str
                     ★ Gagnant
                   </span>
                 ) : (
-                  <SetWinnerButton contractId={c.id} bidderId={b.id} />
+                  <span className="no-print">
+                    <SetWinnerButton contractId={c.id} bidderId={b.id} />
+                  </span>
                 )}
               </div>
               <div className="text-xs text-text-muted">
@@ -143,7 +150,9 @@ export default async function ContractDetailPage({ params }: { params: { id: str
               )}
             </div>
           ))}
-          <BidderForm contractId={c.id} />
+          <div className="no-print col-span-full">
+            <BidderForm contractId={c.id} providers={(providers ?? []) as Provider[]} />
+          </div>
           {(!bidders || bidders.length === 0) && (
             <p className="col-span-full text-sm text-text-faint">Aucun soumissionnaire enregistré pour ce marché.</p>
           )}

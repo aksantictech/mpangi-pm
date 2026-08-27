@@ -27,6 +27,10 @@ const config: Config = {
           solid: "var(--brand-solid)",
           "solid-hover": "var(--brand-solid-hover)",
         },
+        sidebar: {
+          DEFAULT: "var(--sidebar-bg)",
+          2: "var(--sidebar-bg-2)",
+        },
         violet: {
           600: "var(--violet-600)",
           500: "var(--violet-500)",

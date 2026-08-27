@@ -1,4 +1,4 @@
-// Types partagés — reflètent le schéma SQL de supabase/migrations/0001_init.sql
+// Types partagés — reflètent le schéma SQL de supabase/migrations/*.sql
 // (à remplacer plus tard par `supabase gen types typescript` si besoin).
 
 export type AppRole = "admin" | "gestionnaire" | "direction" | "consultation";
@@ -25,16 +25,23 @@ export type DelayBucket =
 export interface Profile {
   id: string;
   full_name: string;
+  first_name: string | null;
+  last_name: string | null;
+  email: string | null;
   role: AppRole;
+  custom_role_label: string | null;
   department_id: string | null;
   phone: string | null;
   avatar_url: string | null;
+  active: boolean;
+  archived: boolean;
   created_at: string;
 }
 
 export interface Department {
   id: string;
   name: string;
+  active: boolean;
   created_at: string;
 }
 
@@ -46,6 +53,27 @@ export interface Responsible {
   department_id: string | null;
   phone: string | null;
   email: string | null;
+  active: boolean;
+  created_at: string;
+}
+
+export interface ContractType {
+  id: string;
+  name: string;
+  active: boolean;
+  created_at: string;
+}
+
+export interface Provider {
+  id: string;
+  name: string;
+  responsible_name: string | null;
+  email: string | null;
+  phone: string | null;
+  address: string | null;
+  notes: string | null;
+  logo_url: string | null;
+  active: boolean;
   created_at: string;
 }
 
@@ -55,6 +83,7 @@ export interface Contract {
   title: string;
   description: string | null;
   category: string | null;
+  category_id: string | null;
   department_id: string | null;
   primary_responsible_id: string;
   launch_date: string | null;
@@ -81,7 +110,8 @@ export interface ContractWithDelay extends Contract {
   critical_days: number;
   // jointures optionnelles ajoutées par les requêtes de l'app
   departments?: Pick<Department, "id" | "name"> | null;
-  responsibles?: Pick<Responsible, "id" | "full_name" | "phone" | "email"> | null;
+  responsibles?: Pick<Responsible, "id" | "full_name" | "phone" | "email" | "profile_id"> | null;
+  contract_types?: Pick<ContractType, "id" | "name"> | null;
 }
 
 export interface ContractMilestone {
@@ -96,6 +126,7 @@ export interface ContractMilestone {
 export interface Bidder {
   id: string;
   contract_id: string;
+  provider_id: string | null;
   company_name: string;
   contact_name: string | null;
   phone: string | null;

@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { hasServiceRoleKey } from "@/lib/supabase/admin";
 import { AdminTabs, type AuditRow } from "@/components/AdminTabs";
-import type { Profile } from "@/types/database";
+import type { ContractType, Department, Profile } from "@/types/database";
 
 export const dynamic = "force-dynamic";
 
@@ -22,13 +22,15 @@ export default async function AdminPage() {
     );
   }
 
-  const [{ data: profiles }, { data: auditLogs }] = await Promise.all([
+  const [{ data: profiles }, { data: departments }, { data: contractTypes }, { data: auditLogs }] = await Promise.all([
     supabase.from("profiles").select("*").order("created_at", { ascending: false }),
+    supabase.from("departments").select("*").order("name"),
+    supabase.from("contract_types").select("*").order("name"),
     supabase
       .from("audit_logs")
       .select("id, contract_id, action, created_at, details, contracts:contract_id(code, title), profiles:user_id(full_name)")
       .order("created_at", { ascending: false })
-      .limit(100),
+      .limit(150),
   ]);
 
   return (
@@ -36,12 +38,14 @@ export default async function AdminPage() {
       <div>
         <h1 className="font-display text-xl font-semibold">Administration</h1>
         <p className="text-sm text-text-muted">
-          Utilisateurs, rôles et permissions, journal d'audit, sauvegardes.
+          Utilisateurs, types de marché, rôles et permissions, journal d'audit, sauvegardes.
         </p>
       </div>
 
       <AdminTabs
         profiles={(profiles ?? []) as Profile[]}
+        departments={(departments ?? []) as Department[]}
+        contractTypes={(contractTypes ?? []) as ContractType[]}
         auditLogs={(auditLogs ?? []) as unknown as AuditRow[]}
         serviceRoleConfigured={hasServiceRoleKey()}
       />

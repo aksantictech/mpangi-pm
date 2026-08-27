@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
-import { RoleSelect } from "@/components/RoleSelect";
 import { InviteUserForm } from "@/components/InviteUserForm";
+import { UsersManager } from "@/components/UsersManager";
+import { ContractTypesManager } from "@/components/ContractTypesManager";
 import { BackupExportButton } from "@/components/BackupExportButton";
 import { formatDate } from "@/lib/format";
-import type { Profile } from "@/types/database";
+import type { ContractType, Department, Profile } from "@/types/database";
 
 export type AuditRow = {
   id: string;
@@ -31,7 +32,7 @@ const PERMISSIONS: { role: string; label: string; rights: string[] }[] = [
     role: "admin",
     label: "Administrateur",
     rights: [
-      "Paramétrage complet (utilisateurs, rôles, services, seuils d'alerte)",
+      "Paramétrage complet (utilisateurs, rôles, services, types, seuils d'alerte)",
       "Créer, modifier, supprimer tout marché",
       "Consultation globale, exports, journal d'audit",
     ],
@@ -63,25 +64,37 @@ const PERMISSIONS: { role: string; label: string; rights: string[] }[] = [
 
 export function AdminTabs({
   profiles,
+  departments,
+  contractTypes,
   auditLogs,
   serviceRoleConfigured,
 }: {
   profiles: Profile[];
+  departments: Department[];
+  contractTypes: ContractType[];
   auditLogs: AuditRow[];
   serviceRoleConfigured: boolean;
 }) {
-  const [tab, setTab] = useState<"users" | "roles" | "audit" | "backups">("users");
+  const [tab, setTab] = useState<"users" | "types" | "roles" | "audit" | "backups">("users");
+  const [auditFilter, setAuditFilter] = useState("");
 
   const TABS: { key: typeof tab; label: string }[] = [
     { key: "users", label: "Utilisateurs" },
+    { key: "types", label: "Types de marché" },
     { key: "roles", label: "Rôles & permissions" },
     { key: "audit", label: "Journal d'audit" },
     { key: "backups", label: "Sauvegardes" },
   ];
 
+  const filteredLogs = useMemo(
+    () => (auditFilter ? auditLogs.filter((l) => l.action === auditFilter) : auditLogs),
+    [auditLogs, auditFilter]
+  );
+  const actionTypes = useMemo(() => Array.from(new Set(auditLogs.map((l) => l.action))), [auditLogs]);
+
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex gap-1.5 border-b border-border">
+      <div className="flex flex-wrap gap-1.5 border-b border-border">
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -96,33 +109,16 @@ export function AdminTabs({
       </div>
 
       {tab === "users" && (
-        <div className="overflow-hidden rounded-md border border-border bg-surface shadow-card">
-          <div className="border-b border-border p-4">
+        <div className="flex flex-col gap-3">
+          <div className="rounded-md border border-border bg-surface p-4 shadow-card">
             <h3 className="mb-2.5 text-[13px] font-semibold">Inviter un utilisateur</h3>
-            <InviteUserForm serviceRoleConfigured={serviceRoleConfigured} />
+            <InviteUserForm serviceRoleConfigured={serviceRoleConfigured} departments={departments} />
           </div>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-surface-2 text-left text-[10.5px] uppercase tracking-wide text-text-faint">
-                <th className="px-4 py-2.5">Nom</th>
-                <th className="px-4 py-2.5">Rôle</th>
-                <th className="px-4 py-2.5">Inscrit le</th>
-              </tr>
-            </thead>
-            <tbody>
-              {profiles.map((p) => (
-                <tr key={p.id} className="border-t border-border">
-                  <td className="px-4 py-2.5 font-semibold">{p.full_name}</td>
-                  <td className="px-4 py-2.5">
-                    <RoleSelect profileId={p.id} role={p.role} />
-                  </td>
-                  <td className="num px-4 py-2.5 text-text-muted">{formatDate(p.created_at)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <UsersManager users={profiles} departments={departments} />
         </div>
       )}
+
+      {tab === "types" && <ContractTypesManager types={contractTypes} />}
 
       {tab === "roles" && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -139,13 +135,33 @@ export function AdminTabs({
               </ul>
             </div>
           ))}
+          <div className="rounded-md border border-border bg-brand-50 p-4 text-xs text-text-muted sm:col-span-2">
+            Les 4 rôles ci-dessus portent les droits d'accès réels (contrôlés côté base de données). Pour distinguer
+            des "types d'utilisateurs" plus fins (ex. "Chef de projet Nord", "Auditeur externe") sans toucher aux
+            droits, utilisez le <strong>libellé de rôle personnalisé</strong> dans l'onglet Utilisateurs → Voir /
+            Modifier.
+          </div>
         </div>
       )}
 
       {tab === "audit" && (
         <div className="overflow-hidden rounded-md border border-border bg-surface shadow-card">
+          <div className="border-b border-border p-3">
+            <select
+              value={auditFilter}
+              onChange={(e) => setAuditFilter(e.target.value)}
+              className="rounded-lg border border-border-strong bg-surface px-2.5 py-1.5 text-xs"
+            >
+              <option value="">Tous les types d'action</option>
+              {actionTypes.map((a) => (
+                <option key={a} value={a}>
+                  {ACTION_LABELS[a] ?? a}
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="flex flex-col gap-2 p-4">
-            {auditLogs.map((log) => (
+            {filteredLogs.map((log) => (
               <div key={log.id} className="flex items-start gap-3 border-b border-dashed border-border pb-2.5 last:border-0">
                 <div className="mt-1.5 h-1.5 w-1.5 flex-none rounded-full bg-brand-600" />
                 <div className="flex-1 text-xs">
@@ -165,7 +181,7 @@ export function AdminTabs({
                 </div>
               </div>
             ))}
-            {auditLogs.length === 0 && <p className="text-sm text-text-faint">Aucune action enregistrée pour le moment.</p>}
+            {filteredLogs.length === 0 && <p className="text-sm text-text-faint">Aucune action enregistrée pour ce filtre.</p>}
           </div>
         </div>
       )}

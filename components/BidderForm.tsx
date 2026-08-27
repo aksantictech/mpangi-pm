@@ -3,13 +3,36 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { addBidder } from "@/app/actions/contracts";
+import type { Provider } from "@/types/database";
 
-export function BidderForm({ contractId }: { contractId: string }) {
+export function BidderForm({ contractId, providers = [] }: { contractId: string; providers?: Provider[] }) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [providerId, setProviderId] = useState("");
+  const [company, setCompany] = useState("");
+  const [contact, setContact] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+
+  function reset() {
+    setProviderId("");
+    setCompany("");
+    setContact("");
+    setPhone("");
+    setEmail("");
+  }
+
+  function selectProvider(id: string) {
+    const p = providers.find((pr) => pr.id === id);
+    setProviderId(id);
+    setCompany(p?.name ?? "");
+    setContact(p?.responsible_name ?? "");
+    setPhone(p?.phone ?? "");
+    setEmail(p?.email ?? "");
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -20,6 +43,7 @@ export function BidderForm({ contractId }: { contractId: string }) {
     setLoading(false);
     if (result.error) return setError(result.error);
     formRef.current?.reset();
+    reset();
     setOpen(false);
     router.refresh();
   }
@@ -39,16 +63,44 @@ export function BidderForm({ contractId }: { contractId: string }) {
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} className="col-span-full flex flex-col gap-2 rounded-lg border border-border p-3">
+      <input type="hidden" name="provider_id" value={providerId} />
+      {providers.length > 0 && (
+        <select value={providerId} onChange={(e) => selectProvider(e.target.value)} className={input}>
+          <option value="">Fournisseur enregistré…</option>
+          {providers.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+      )}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <input name="company_name" required placeholder="Société *" className={input} />
-        <input name="contact_name" placeholder="Nom du contact" className={input} />
-        <input name="phone" placeholder="Téléphone" className={input} />
-        <input name="email" type="email" placeholder="E-mail" className={input} />
+        <input
+          name="company_name"
+          required
+          value={company}
+          onChange={(e) => {
+            setCompany(e.target.value);
+            setProviderId("");
+          }}
+          placeholder="Société *"
+          className={input}
+        />
+        <input name="contact_name" value={contact} onChange={(e) => setContact(e.target.value)} placeholder="Nom du contact" className={input} />
+        <input name="phone" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Téléphone" className={input} />
+        <input name="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="E-mail" className={input} />
         <input name="offer_amount" type="number" min={0} step="0.01" placeholder="Montant de l'offre" className={input} />
       </div>
       {error && <p className="text-xs text-crit-600">{error}</p>}
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={() => setOpen(false)} className="rounded-lg px-3 py-1.5 text-xs font-medium text-text-muted">
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(false);
+            reset();
+          }}
+          className="rounded-lg px-3 py-1.5 text-xs font-medium text-text-muted"
+        >
           Annuler
         </button>
         <button

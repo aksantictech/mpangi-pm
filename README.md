@@ -14,6 +14,8 @@ et la [maquette interactive](./design/maquette.html) pour le détail fonctionnel
    - `supabase/migrations/0001_init.sql` (tables, vues, RLS)
    - `supabase/migrations/0002_auth_and_alerts.sql` (profil auto, moteur d'alertes)
    - `supabase/migrations/0003_profile_and_storage.sql` (photo de profil, bucket `avatars`)
+   - `supabase/migrations/0004_types_providers_admin.sql` (types de marché, fournisseurs,
+     actif/archivé, prénom/nom, e-mail sur profils, bucket `providers`)
    - optionnel : `supabase/seed.sql` (jeu de données de démonstration)
 3. Dans **Project Settings → API**, récupérez `Project URL` et `anon public key`.
 4. Activez **pg_cron** (Database → Extensions) puis planifiez le moteur d'alertes quotidien :
@@ -106,15 +108,43 @@ et `components/BrandMark.tsx`).
 ## Administration
 
 La page `/admin` (réservée au rôle `admin`) comprend :
-- **Utilisateurs** — changer le rôle de chacun, inviter un nouvel utilisateur
-  par e-mail (nécessite `SUPABASE_SERVICE_ROLE_KEY`, voir `.env.example` —
-  sans elle, les utilisateurs créent leur propre accès depuis `/login`).
-- **Rôles & permissions** — matrice de référence des droits par rôle.
-- **Journal d'audit** — historique global des actions (création, changement
-  de statut/responsable, paiements) sur tous les marchés.
+- **Utilisateurs** — inviter (prénom, nom, e-mail, téléphone, service, rôle —
+  nécessite `SUPABASE_SERVICE_ROLE_KEY`, sinon la personne crée son propre
+  accès et vous lui attribuez juste un rôle), puis pour chacun : **Voir /
+  Modifier** (détails complets + libellé de rôle personnalisé), **Désactiver
+  / Activer**, **Archiver / Désarchiver** (masqué de la liste par défaut).
+- **Types de marché** — catégories utilisées dans le formulaire "Nouveau
+  marché" (activer/désactiver/supprimer).
+- **Rôles & permissions** — matrice de référence des droits par rôle. Les 4
+  rôles (`admin`, `gestionnaire`, `direction`, `consultation`) portent les
+  droits d'accès réels (RLS) ; le **libellé de rôle personnalisé** par
+  utilisateur permet de distinguer des "types" plus fins (ex. "Chef de
+  projet Nord") sans toucher aux droits.
+- **Journal d'audit** — historique global des actions, filtrable par type.
 - **Sauvegardes** — rappel du fonctionnement des sauvegardes automatiques
   Supabase (Project Settings → Database → Backups) + export ponctuel d'un
   instantané JSON des données métier.
+
+## Fournisseurs, responsables, services (page /responsibles)
+
+- **Services** : modifier le nom, désactiver/réactiver ou supprimer (bloqué
+  si encore référencé par un marché — désactivez plutôt).
+- **Responsables** : mêmes actions, table complète avec fonction/service/contact.
+- **Fournisseurs** : répertoire indépendant (nom, responsable, e-mail,
+  téléphone, adresse, notes, logo via Supabase Storage `providers`). Utilisé
+  pour préremplir automatiquement les soumissionnaires lors de la création
+  d'un marché.
+
+## Marché : création et fiche détaillée
+
+- "Nouveau marché" : le champ Type/Catégorie est une liste déroulante gérée
+  depuis Administration → Types de marché. Une section "Soumissionnaires"
+  permet d'ajouter directement les fournisseurs ayant postulé (choisis dans
+  le répertoire ou saisis manuellement) et de désigner le gagnant.
+- La fiche détaillée d'un marché (clic depuis la liste ou le tableau de bord)
+  réunit toutes les informations, paiements, soumissionnaires et historique,
+  avec un bouton **Imprimer** (mise en page dédiée : menu et boutons masqués
+  à l'impression).
 
 ## Mode hors-ligne / PWA
 

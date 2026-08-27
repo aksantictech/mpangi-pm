@@ -11,11 +11,18 @@ export const dynamic = "force-dynamic";
 export default async function DashboardPage() {
   const supabase = createClient();
 
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const { data: me } = await supabase.from("profiles").select("role").eq("id", user?.id).single();
+
   const [{ data: statsRows }, { data: contracts }] = await Promise.all([
     supabase.rpc("dashboard_stats"),
     supabase
       .from("v_contracts_delay")
-      .select("*, departments:department_id(id, name), responsibles:primary_responsible_id(id, full_name)")
+      .select(
+        "*, departments:department_id(id, name), responsibles:primary_responsible_id(id, full_name, profile_id)"
+      )
       .order("due_date", { ascending: true }),
   ]);
 
@@ -52,17 +59,52 @@ export default async function DashboardPage() {
   ];
   const total = rows.length || 1;
 
+  const role = me?.role ?? "consultation";
+  const mine = role === "gestionnaire" ? rows.filter((c) => c.responsibles?.profile_id === user?.id) : [];
+
+  const SUBTITLES: Record<string, string> = {
+    admin: "Vue globale de tous les marchés — pilotage et supervision",
+    direction: "Vue globale des marchés en cours, retards et montants",
+    gestionnaire: "Vos marchés et la vue d'ensemble du service",
+    consultation: "Vue en lecture seule des marchés en cours",
+  };
+
   return (
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="font-display text-xl font-semibold">Tableau de bord</h1>
-        <p className="text-sm text-text-muted">Vue globale des marchés en cours pour le coordinateur</p>
+        <p className="text-sm text-text-muted">{SUBTITLES[role] ?? SUBTITLES.consultation}</p>
       </div>
 
       <div className="flex items-start gap-2.5 rounded-lg border border-brand-100 bg-brand-50 p-3 text-[12.5px] text-brand-900">
         ⓘ Cette vue reste consultable hors connexion : les derniers marchés sont mis en cache sur l'appareil et se
         synchronisent dès le retour du réseau.
       </div>
+
+      {role === "gestionnaire" && (
+        <div className="overflow-hidden rounded-md border border-border bg-surface shadow-card">
+          <div className="border-b border-border px-4 py-3">
+            <h3 className="text-[14.5px] font-semibold">Mes marchés ({mine.length})</h3>
+          </div>
+          {mine.length === 0 ? (
+            <p className="px-4 py-6 text-sm text-text-faint">Aucun marché ne vous est actuellement assigné.</p>
+          ) : (
+            mine.slice(0, 6).map((c) => (
+              <Link
+                key={c.id}
+                href={`/contracts/${c.id}`}
+                className="flex items-center gap-3 border-b border-border px-4 py-2.5 last:border-0 hover:bg-surface-2"
+              >
+                <span className="num w-[88px] flex-none text-xs text-text-faint">{c.code}</span>
+                <div className="min-w-0 flex-1 truncate text-[13px] font-semibold">{c.title}</div>
+                <DelayChip bucket={c.delay_bucket} daysRemaining={c.days_remaining} daysLate={c.days_late} />
+              </Link>
+            ))
+          )}
+        </div>
+      )}
+
+      <DashboardExplorer contracts={rows} />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard label="Total marchés" value={String(stats.total_contracts)} delta={`${stats.clotures} clôturés`} />
@@ -176,10 +218,6 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      <div>
-        <h3 className="mb-2.5 text-[14.5px] font-semibold">Rechercher un marché</h3>
-        <DashboardExplorer contracts={rows} />
-      </div>
     </div>
   );
 }

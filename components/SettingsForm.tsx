@@ -16,7 +16,8 @@ export function SettingsForm({ profile, email }: { profile: Profile; email: stri
   const input = "rounded-lg border border-border-strong bg-surface px-3 py-2 text-sm outline-none focus:border-brand-600";
 
   // --- Profil ---
-  const [fullName, setFullName] = useState(profile.full_name);
+  const [firstName, setFirstName] = useState(profile.first_name ?? "");
+  const [lastName, setLastName] = useState(profile.last_name ?? "");
   const [phone, setPhone] = useState(profile.phone ?? "");
   const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url);
   const [profileError, setProfileError] = useState<string | null>(null);
@@ -24,6 +25,8 @@ export function SettingsForm({ profile, email }: { profile: Profile; email: stri
   const [savingProfile, setSavingProfile] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+
+  const displayName = [firstName, lastName].filter(Boolean).join(" ").trim() || profile.full_name;
 
   async function handleSaveProfile(e: React.FormEvent) {
     e.preventDefault();
@@ -33,7 +36,12 @@ export function SettingsForm({ profile, email }: { profile: Profile; email: stri
     const supabase = createClient();
     const { error } = await supabase
       .from("profiles")
-      .update({ full_name: fullName, phone: phone || null })
+      .update({
+        first_name: firstName || null,
+        last_name: lastName || null,
+        full_name: displayName,
+        phone: phone || null,
+      })
       .eq("id", profile.id);
     setSavingProfile(false);
     if (error) return setProfileError(error.message);
@@ -133,7 +141,7 @@ export function SettingsForm({ profile, email }: { profile: Profile; email: stri
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={avatarUrl} alt="" className="h-full w-full object-cover" />
               ) : (
-                initials(fullName || "?")
+                initials(displayName || "?")
               )}
             </div>
             <div>
@@ -150,10 +158,16 @@ export function SettingsForm({ profile, email }: { profile: Profile; email: stri
             </div>
           </div>
 
-          <label className="flex flex-col gap-1.5 text-sm">
-            Nom complet
-            <input value={fullName} onChange={(e) => setFullName(e.target.value)} required className={input} />
-          </label>
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <label className="flex flex-col gap-1.5 text-sm">
+              Prénom
+              <input value={firstName} onChange={(e) => setFirstName(e.target.value)} className={input} />
+            </label>
+            <label className="flex flex-col gap-1.5 text-sm">
+              Nom
+              <input value={lastName} onChange={(e) => setLastName(e.target.value)} className={input} />
+            </label>
+          </div>
           <label className="flex flex-col gap-1.5 text-sm">
             Téléphone
             <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+243 …" className={input} />

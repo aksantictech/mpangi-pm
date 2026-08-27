@@ -21,7 +21,7 @@ export async function createContract(formData: FormData): Promise<ActionResult> 
     code: String(formData.get("code") ?? "").trim(),
     title: String(formData.get("title") ?? "").trim(),
     description: String(formData.get("description") ?? "") || null,
-    category: String(formData.get("category") ?? "") || null,
+    category_id: String(formData.get("category_id") ?? "") || null,
     department_id: String(formData.get("department_id") ?? "") || null,
     primary_responsible_id: String(formData.get("primary_responsible_id") ?? ""),
     launch_date: String(formData.get("launch_date") ?? "") || null,
@@ -42,9 +42,47 @@ export async function createContract(formData: FormData): Promise<ActionResult> 
   const { data, error } = await supabase.from("contracts").insert(payload).select("id").single();
   if (error) return { error: friendlyErrorMessage(error.message) };
 
+  const contractId = data.id as string;
+
+  // Soumissionnaires saisis directement à la création (voir NewContractForm) :
+  // sérialisés en JSON depuis le formulaire, insérés une fois le marché créé.
+  const biddersRaw = String(formData.get("bidders_json") ?? "");
+  if (biddersRaw) {
+    try {
+      const bidders = JSON.parse(biddersRaw) as Array<{
+        provider_id?: string;
+        company_name: string;
+        contact_name?: string;
+        phone?: string;
+        email?: string;
+        offer_amount?: number | null;
+        is_winner?: boolean;
+      }>;
+      if (bidders.length > 0) {
+        await supabase.from("bidders").insert(
+          bidders
+            .filter((b) => b.company_name?.trim())
+            .map((b) => ({
+              contract_id: contractId,
+              provider_id: b.provider_id || null,
+              company_name: b.company_name,
+              contact_name: b.contact_name || null,
+              phone: b.phone || null,
+              email: b.email || null,
+              offer_amount: b.offer_amount ?? null,
+              is_winner: Boolean(b.is_winner),
+            }))
+        );
+      }
+    } catch {
+      // JSON invalide : on ignore silencieusement les soumissionnaires plutôt
+      // que de faire échouer la création du marché déjà enregistrée.
+    }
+  }
+
   revalidatePath("/dashboard");
   revalidatePath("/contracts");
-  return { id: data.id as string };
+  return { id: contractId };
 }
 
 export async function updateContractStatus(contractId: string, status: ContractStatus): Promise<ActionResult> {
@@ -87,6 +125,7 @@ export async function addBidder(contractId: string, formData: FormData): Promise
 
   const { error } = await supabase.from("bidders").insert({
     contract_id: contractId,
+    provider_id: String(formData.get("provider_id") ?? "") || null,
     company_name,
     contact_name: String(formData.get("contact_name") ?? "") || null,
     phone: String(formData.get("phone") ?? "") || null,
