@@ -62,7 +62,7 @@ export function AppShell({
       )}
 
       <aside
-        className={`fixed z-40 flex h-screen w-[232px] flex-col gap-6 bg-brand-900 p-4 text-[#EAF3F6] transition-transform md:static md:translate-x-0 ${
+        className={`fixed z-40 flex h-screen w-[232px] flex-col gap-6 bg-brand-solid p-4 text-[#EAF3F6] transition-transform md:static md:translate-x-0 ${
           menuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >

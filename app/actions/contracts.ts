@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { friendlyErrorMessage } from "@/lib/errors";
 import type { ContractCurrency, ContractStatus } from "@/types/database";
 
 export interface ActionResult {
@@ -39,7 +40,7 @@ export async function createContract(formData: FormData): Promise<ActionResult> 
   }
 
   const { data, error } = await supabase.from("contracts").insert(payload).select("id").single();
-  if (error) return { error: error.message.includes("duplicate") ? "Ce code de marché existe déjà." : error.message };
+  if (error) return { error: friendlyErrorMessage(error.message) };
 
   revalidatePath("/dashboard");
   revalidatePath("/contracts");
@@ -49,7 +50,7 @@ export async function createContract(formData: FormData): Promise<ActionResult> 
 export async function updateContractStatus(contractId: string, status: ContractStatus): Promise<ActionResult> {
   const supabase = createClient();
   const { error } = await supabase.from("contracts").update({ status }).eq("id", contractId);
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyErrorMessage(error.message) };
   revalidatePath(`/contracts/${contractId}`);
   revalidatePath("/contracts");
   revalidatePath("/dashboard");
@@ -72,7 +73,7 @@ export async function addPayment(contractId: string, formData: FormData): Promis
   const { error } = await supabase
     .from("payments")
     .insert({ contract_id: contractId, amount, payment_date, note, created_by: user.id });
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyErrorMessage(error.message) };
 
   revalidatePath(`/contracts/${contractId}`);
   revalidatePath("/dashboard");
@@ -92,7 +93,7 @@ export async function addBidder(contractId: string, formData: FormData): Promise
     email: String(formData.get("email") ?? "") || null,
     offer_amount: formData.get("offer_amount") ? Number(formData.get("offer_amount")) : null,
   });
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyErrorMessage(error.message) };
 
   revalidatePath(`/contracts/${contractId}`);
   return {};
@@ -102,7 +103,7 @@ export async function setWinner(contractId: string, bidderId: string): Promise<A
   const supabase = createClient();
   await supabase.from("bidders").update({ is_winner: false }).eq("contract_id", contractId);
   const { error } = await supabase.from("bidders").update({ is_winner: true }).eq("id", bidderId);
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyErrorMessage(error.message) };
   revalidatePath(`/contracts/${contractId}`);
   revalidatePath("/contracts");
   return {};

@@ -18,6 +18,12 @@
   --brand-100: #dcebef;
   --brand-50: #eff6f8;
 
+  /* Surface brute des CTA / de la navigation — volontairement stable dans les
+     deux thèmes (contrairement à --brand-900 qui s'inverse pour rester un
+     accent de texte lisible sur les fonds teintés). */
+  --brand-solid: #11455c;
+  --brand-solid-hover: #1a5b74;
+
   --gold-500: #e3a23c;
   --gold-600: #c7861f;
   --gold-100: #fbebd2;

@@ -62,7 +62,7 @@ export default async function ContractsPage({
         </div>
         <Link
           href="/contracts/new"
-          className="rounded-lg bg-brand-900 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+          className="rounded-lg bg-brand-solid px-4 py-2 text-sm font-semibold text-white hover:bg-brand-solid-hover"
         >
           + Nouveau marché
         </Link>

@@ -24,6 +24,8 @@ const config: Config = {
           600: "var(--brand-600)",
           100: "var(--brand-100)",
           50: "var(--brand-50)",
+          solid: "var(--brand-solid)",
+          "solid-hover": "var(--brand-solid-hover)",
         },
         gold: {
           600: "var(--gold-600)",

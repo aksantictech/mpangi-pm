@@ -106,7 +106,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="mt-1 rounded-lg bg-brand-900 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+            className="mt-1 rounded-lg bg-brand-solid py-2.5 text-sm font-semibold text-white hover:bg-brand-solid-hover disabled:opacity-60"
           >
             {loading ? "Veuillez patienter…" : mode === "signin" ? "Se connecter" : "Créer le compte"}
           </button>

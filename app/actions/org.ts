@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { friendlyErrorMessage } from "@/lib/errors";
 import type { ActionResult } from "@/app/actions/contracts";
 
 export async function createResponsible(formData: FormData): Promise<ActionResult> {
@@ -16,7 +17,7 @@ export async function createResponsible(formData: FormData): Promise<ActionResul
     phone: String(formData.get("phone") ?? "") || null,
     email: String(formData.get("email") ?? "") || null,
   });
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyErrorMessage(error.message) };
 
   revalidatePath("/responsibles");
   return {};
@@ -28,7 +29,7 @@ export async function createDepartment(formData: FormData): Promise<ActionResult
   if (!name) return { error: "Le nom du service est obligatoire." };
 
   const { error } = await supabase.from("departments").insert({ name });
-  if (error) return { error: error.message.includes("duplicate") ? "Ce service existe déjà." : error.message };
+  if (error) return { error: friendlyErrorMessage(error.message) };
 
   revalidatePath("/responsibles");
   return {};
@@ -37,7 +38,7 @@ export async function createDepartment(formData: FormData): Promise<ActionResult
 export async function markNotificationRead(notificationId: string): Promise<ActionResult> {
   const supabase = createClient();
   const { error } = await supabase.from("notifications").update({ read: true }).eq("id", notificationId);
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyErrorMessage(error.message) };
   revalidatePath("/notifications");
   return {};
 }
@@ -45,7 +46,7 @@ export async function markNotificationRead(notificationId: string): Promise<Acti
 export async function updateUserRole(profileId: string, role: string): Promise<ActionResult> {
   const supabase = createClient();
   const { error } = await supabase.from("profiles").update({ role }).eq("id", profileId);
-  if (error) return { error: error.message };
+  if (error) return { error: friendlyErrorMessage(error.message) };
   revalidatePath("/admin");
   return {};
 }

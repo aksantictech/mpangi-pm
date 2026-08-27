@@ -40,7 +40,7 @@ export function AddResponsibleForm({ departments }: { departments: Department[] 
       <button
         type="submit"
         disabled={loading}
-        className="rounded-lg bg-brand-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+        className="rounded-lg bg-brand-solid px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-solid-hover disabled:opacity-60"
       >
         {loading ? "Ajout…" : "+ Ajouter un responsable"}
       </button>
@@ -77,7 +77,7 @@ export function AddDepartmentForm() {
       <button
         type="submit"
         disabled={loading}
-        className="rounded-lg bg-brand-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+        className="rounded-lg bg-brand-solid px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-solid-hover disabled:opacity-60"
       >
         {loading ? "Ajout…" : "+ Ajouter"}
       </button>

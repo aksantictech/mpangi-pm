@@ -138,7 +138,7 @@ export function NewContractForm({
         <button
           type="submit"
           disabled={loading}
-          className="rounded-lg bg-brand-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+          className="rounded-lg bg-brand-solid px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-solid-hover disabled:opacity-60"
         >
           {loading ? "Enregistrement…" : "Créer le marché"}
         </button>
