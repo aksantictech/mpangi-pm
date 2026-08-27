@@ -2,8 +2,13 @@
 // Volontairement simple : conforme à l'exigence "application légère, faible
 // connectivité" du cahier des charges (pas de librairie tierce).
 
-const CACHE_NAME = "mpangi-pm-v1";
-const APP_SHELL = ["/dashboard", "/contracts", "/offline.html", "/manifest.webmanifest", "/icons/icon.svg"];
+const CACHE_NAME = "mpangi-pm-v2";
+// Uniquement des assets vraiment statiques : /dashboard et /contracts sont
+// des pages authentifiées et personnalisées — les précacher à l'installation
+// risquerait de servir un tableau de bord périmé après une mise à jour du
+// code. Elles sont mises en cache "à la volée" par le gestionnaire fetch
+// ci-dessous, dès la première visite (réseau d'abord, cache en repli).
+const APP_SHELL = ["/offline.html", "/manifest.webmanifest", "/icons/icon.svg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { initials } from "@/lib/format";
+import { BrandMark } from "@/components/BrandMark";
+import { ProfileMenu } from "@/components/ProfileMenu";
+import { NotificationBell } from "@/components/NotificationBell";
 
 const NAV = [
   { href: "/dashboard", label: "Tableau de bord", group: "Pilotage" },
@@ -18,13 +19,16 @@ export function AppShell({
   children,
   userName,
   userRole,
+  avatarUrl,
+  logoUrl,
 }: {
   children: React.ReactNode;
   userName: string;
   userRole: string;
+  avatarUrl: string | null;
+  logoUrl: string | null;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
   const [online, setOnline] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -39,13 +43,6 @@ export function AppShell({
       window.removeEventListener("offline", off);
     };
   }, []);
-
-  async function handleLogout() {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push("/login");
-    router.refresh();
-  }
 
   const grouped = NAV.reduce<Record<string, typeof NAV>>((acc, item) => {
     (acc[item.group] ??= []).push(item);
@@ -67,9 +64,7 @@ export function AppShell({
         }`}
       >
         <div className="flex items-center gap-2.5 px-2 py-1">
-          <div className="flex h-[34px] w-[34px] flex-none items-center justify-center rounded-[9px] bg-gradient-to-br from-gold-500 to-gold-600 font-display text-[15px] font-bold text-[#3A2A08]">
-            M
-          </div>
+          <BrandMark logoUrl={logoUrl} />
           <div>
             <div className="font-display text-[16.5px] font-semibold text-white">Mpangi·PM</div>
             <span className="block text-[11px] uppercase tracking-wide text-[#9FC3CE]">
@@ -105,12 +100,6 @@ export function AppShell({
           ))}
         </nav>
 
-        <button
-          onClick={handleLogout}
-          className="mt-auto rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-[#C7DEE3] hover:bg-white/10 hover:text-white"
-        >
-          Se déconnecter
-        </button>
         <div className="px-2 text-[11.5px] text-[#6E97A1]">RDC · Kinshasa · v1.0 — MVP</div>
       </aside>
 
@@ -126,7 +115,7 @@ export function AppShell({
 
           <div className="ml-auto flex items-center gap-3">
             <div
-              className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${
+              className={`hidden items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium sm:flex ${
                 online ? "bg-ok-100 text-ok-600" : "bg-warn-100 text-warn-600"
               }`}
             >
@@ -135,12 +124,8 @@ export function AppShell({
               />
               {online ? "En ligne · synchronisé" : "Hors connexion · en attente de synchro"}
             </div>
-            <div
-              className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-brand-100 text-[12.5px] font-semibold text-brand-700"
-              title={`${userName} — ${userRole}`}
-            >
-              {initials(userName)}
-            </div>
+            <NotificationBell />
+            <ProfileMenu userName={userName} userRole={userRole} avatarUrl={avatarUrl} />
           </div>
         </header>
 

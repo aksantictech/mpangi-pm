@@ -1,0 +1,186 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { RoleSelect } from "@/components/RoleSelect";
+import { InviteUserForm } from "@/components/InviteUserForm";
+import { BackupExportButton } from "@/components/BackupExportButton";
+import { formatDate } from "@/lib/format";
+import type { Profile } from "@/types/database";
+
+export type AuditRow = {
+  id: string;
+  contract_id: string | null;
+  action: string;
+  created_at: string;
+  details: Record<string, unknown> | null;
+  contracts: { code: string; title: string } | null;
+  profiles: { full_name: string } | null;
+};
+
+const ACTION_LABELS: Record<string, string> = {
+  marche_cree: "Marché créé",
+  changement_statut: "Changement de statut",
+  changement_responsable: "Changement de responsable",
+  modification_dates_montants: "Modification des dates ou montants",
+  paiement_enregistre: "Paiement enregistré",
+};
+
+const PERMISSIONS: { role: string; label: string; rights: string[] }[] = [
+  {
+    role: "admin",
+    label: "Administrateur",
+    rights: [
+      "Paramétrage complet (utilisateurs, rôles, services, seuils d'alerte)",
+      "Créer, modifier, supprimer tout marché",
+      "Consultation globale, exports, journal d'audit",
+    ],
+  },
+  {
+    role: "gestionnaire",
+    label: "Responsable / Gestionnaire",
+    rights: [
+      "Créer ou modifier les marchés qui lui sont confiés",
+      "Mettre à jour l'avancement, les paiements, les soumissionnaires",
+      "Consulter le tableau de bord et ses notifications",
+    ],
+  },
+  {
+    role: "direction",
+    label: "Direction / Superviseur",
+    rights: [
+      "Consulter le tableau de bord, les retards, montants et responsables",
+      "Consulter les rapports et le journal d'audit",
+      "Ne peut pas modifier les marchés",
+    ],
+  },
+  {
+    role: "consultation",
+    label: "Consultation",
+    rights: ["Lecture seule des informations autorisées", "Aucune création ni modification"],
+  },
+];
+
+export function AdminTabs({
+  profiles,
+  auditLogs,
+  serviceRoleConfigured,
+}: {
+  profiles: Profile[];
+  auditLogs: AuditRow[];
+  serviceRoleConfigured: boolean;
+}) {
+  const [tab, setTab] = useState<"users" | "roles" | "audit" | "backups">("users");
+
+  const TABS: { key: typeof tab; label: string }[] = [
+    { key: "users", label: "Utilisateurs" },
+    { key: "roles", label: "Rôles & permissions" },
+    { key: "audit", label: "Journal d'audit" },
+    { key: "backups", label: "Sauvegardes" },
+  ];
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex gap-1.5 border-b border-border">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            onClick={() => setTab(t.key)}
+            className={`rounded-t-lg px-3.5 py-2 text-sm font-semibold ${
+              tab === t.key ? "border-b-2 border-brand-600 text-brand-600" : "text-text-muted"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "users" && (
+        <div className="overflow-hidden rounded-md border border-border bg-surface shadow-card">
+          <div className="border-b border-border p-4">
+            <h3 className="mb-2.5 text-[13px] font-semibold">Inviter un utilisateur</h3>
+            <InviteUserForm serviceRoleConfigured={serviceRoleConfigured} />
+          </div>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-surface-2 text-left text-[10.5px] uppercase tracking-wide text-text-faint">
+                <th className="px-4 py-2.5">Nom</th>
+                <th className="px-4 py-2.5">Rôle</th>
+                <th className="px-4 py-2.5">Inscrit le</th>
+              </tr>
+            </thead>
+            <tbody>
+              {profiles.map((p) => (
+                <tr key={p.id} className="border-t border-border">
+                  <td className="px-4 py-2.5 font-semibold">{p.full_name}</td>
+                  <td className="px-4 py-2.5">
+                    <RoleSelect profileId={p.id} role={p.role} />
+                  </td>
+                  <td className="num px-4 py-2.5 text-text-muted">{formatDate(p.created_at)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {tab === "roles" && (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {PERMISSIONS.map((p) => (
+            <div key={p.role} className="rounded-md border border-border bg-surface p-4 shadow-card">
+              <h3 className="mb-2 text-[13.5px] font-semibold">{p.label}</h3>
+              <ul className="flex flex-col gap-1.5">
+                {p.rights.map((r) => (
+                  <li key={r} className="flex items-start gap-2 text-xs text-text-muted">
+                    <span className="mt-1.5 h-1 w-1 flex-none rounded-full bg-brand-600" />
+                    {r}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {tab === "audit" && (
+        <div className="overflow-hidden rounded-md border border-border bg-surface shadow-card">
+          <div className="flex flex-col gap-2 p-4">
+            {auditLogs.map((log) => (
+              <div key={log.id} className="flex items-start gap-3 border-b border-dashed border-border pb-2.5 last:border-0">
+                <div className="mt-1.5 h-1.5 w-1.5 flex-none rounded-full bg-brand-600" />
+                <div className="flex-1 text-xs">
+                  <span className="font-semibold text-text">{ACTION_LABELS[log.action] ?? log.action}</span>
+                  {log.contracts && log.contract_id && (
+                    <>
+                      {" · "}
+                      <Link href={`/contracts/${log.contract_id}`} className="text-brand-600">
+                        {log.contracts.code}
+                      </Link>
+                    </>
+                  )}
+                  <div className="text-text-faint">
+                    {formatDate(log.created_at)}
+                    {log.profiles?.full_name ? ` · ${log.profiles.full_name}` : ""}
+                  </div>
+                </div>
+              </div>
+            ))}
+            {auditLogs.length === 0 && <p className="text-sm text-text-faint">Aucune action enregistrée pour le moment.</p>}
+          </div>
+        </div>
+      )}
+
+      {tab === "backups" && (
+        <div className="flex flex-col gap-3 rounded-md border border-border bg-surface p-4 shadow-card">
+          <p className="text-sm text-text-muted">
+            Supabase effectue des sauvegardes automatiques de la base de données (quotidiennes, ou Point-in-Time
+            Recovery selon votre offre) — restauration à faire depuis <em>Project Settings → Database → Backups</em>{" "}
+            du tableau de bord Supabase. En complément, exportez ici un instantané JSON des données métier pour un
+            archivage local ponctuel.
+          </p>
+          <BackupExportButton />
+        </div>
+      )}
+    </div>
+  );
+}

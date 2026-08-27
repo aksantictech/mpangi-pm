@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatAmount, formatDate } from "@/lib/format";
 import { DelayChip } from "@/components/DelayChip";
 import { KpiCard } from "@/components/KpiCard";
+import { DashboardExplorer } from "@/components/DashboardExplorer";
 import type { ContractWithDelay, DashboardStats } from "@/types/database";
 
 export const dynamic = "force-dynamic";
@@ -173,6 +174,11 @@ export default async function DashboardPage() {
             </tbody>
           </table>
         </div>
+      </div>
+
+      <div>
+        <h3 className="mb-2.5 text-[14.5px] font-semibold">Rechercher un marché</h3>
+        <DashboardExplorer contracts={rows} />
       </div>
     </div>
   );

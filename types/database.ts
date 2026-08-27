@@ -28,6 +28,7 @@ export interface Profile {
   role: AppRole;
   department_id: string | null;
   phone: string | null;
+  avatar_url: string | null;
   created_at: string;
 }
 

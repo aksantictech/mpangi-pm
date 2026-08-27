@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getLogoUrl } from "@/lib/brand";
 import { AppShell } from "@/components/AppShell";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -12,12 +13,17 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("full_name, role")
+    .select("full_name, role, avatar_url")
     .eq("id", user.id)
     .single();
 
   return (
-    <AppShell userName={profile?.full_name ?? user.email ?? "Utilisateur"} userRole={profile?.role ?? "consultation"}>
+    <AppShell
+      userName={profile?.full_name ?? user.email ?? "Utilisateur"}
+      userRole={profile?.role ?? "consultation"}
+      avatarUrl={profile?.avatar_url ?? null}
+      logoUrl={getLogoUrl()}
+    >
       {children}
     </AppShell>
   );

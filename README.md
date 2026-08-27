@@ -13,6 +13,7 @@ et la [maquette interactive](./design/maquette.html) pour le détail fonctionnel
 2. Dans **SQL Editor**, exécutez dans l'ordre :
    - `supabase/migrations/0001_init.sql` (tables, vues, RLS)
    - `supabase/migrations/0002_auth_and_alerts.sql` (profil auto, moteur d'alertes)
+   - `supabase/migrations/0003_profile_and_storage.sql` (photo de profil, bucket `avatars`)
    - optionnel : `supabase/seed.sql` (jeu de données de démonstration)
 3. Dans **Project Settings → API**, récupérez `Project URL` et `anon public key`.
 4. Activez **pg_cron** (Database → Extensions) puis planifiez le moteur d'alertes quotidien :
@@ -84,6 +85,36 @@ Le calcul des délais (jours restants / retard, seuils 30-15-7 configurables
 par service dans `alert_thresholds`) est fait par la vue SQL `v_contracts_delay`
 et rejoué côté client par `lib/delays.ts` pour un affichage instantané pendant
 la saisie ou hors connexion.
+
+## Logo
+
+Déposez votre fichier `public/brand/logo.svg` (ou `logo.png`) — il remplace
+automatiquement le repère "M" animé par défaut sur la page de connexion et
+dans la barre latérale, sans autre changement de code (voir `lib/brand.ts`
+et `components/BrandMark.tsx`).
+
+## Profil, mot de passe, photo, notifications
+
+- `/settings` : modification du nom, du téléphone, de la photo de profil
+  (stockée dans le bucket Supabase Storage `avatars`, créé par la migration
+  0003) et changement de mot de passe.
+- La cloche dans la barre supérieure affiche les notifications non lues
+  (rafraîchies toutes les 60 s) avec accès direct au marché concerné.
+- Le menu du profil (icône en haut à droite) donne accès à `/settings` et à
+  la déconnexion.
+
+## Administration
+
+La page `/admin` (réservée au rôle `admin`) comprend :
+- **Utilisateurs** — changer le rôle de chacun, inviter un nouvel utilisateur
+  par e-mail (nécessite `SUPABASE_SERVICE_ROLE_KEY`, voir `.env.example` —
+  sans elle, les utilisateurs créent leur propre accès depuis `/login`).
+- **Rôles & permissions** — matrice de référence des droits par rôle.
+- **Journal d'audit** — historique global des actions (création, changement
+  de statut/responsable, paiements) sur tous les marchés.
+- **Sauvegardes** — rappel du fonctionnement des sauvegardes automatiques
+  Supabase (Project Settings → Database → Backups) + export ponctuel d'un
+  instantané JSON des données métier.
 
 ## Mode hors-ligne / PWA
 
