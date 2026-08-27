@@ -1,0 +1,102 @@
+# Mpangi·PM
+
+Application web légère (PWA) de suivi des marchés et des délais pour les
+services de passation de marchés — conçue pour le contexte RDC (mobile-first,
+faible connectivité). Voir le [cahier des charges](./docs/Cahier_des_charges_Suivi_Passation_Marches_RDC.docx)
+et la [maquette interactive](./design/maquette.html) pour le détail fonctionnel.
+
+**Stack** : Next.js 14 (App Router) + TypeScript · Supabase (PostgreSQL, Auth, RLS) · Tailwind CSS · Vercel.
+
+## 1. Créer le projet Supabase
+
+1. Sur [supabase.com](https://supabase.com), créez un nouveau projet (région proche, ex. Europe).
+2. Dans **SQL Editor**, exécutez dans l'ordre :
+   - `supabase/migrations/0001_init.sql` (tables, vues, RLS)
+   - `supabase/migrations/0002_auth_and_alerts.sql` (profil auto, moteur d'alertes)
+   - optionnel : `supabase/seed.sql` (jeu de données de démonstration)
+3. Dans **Project Settings → API**, récupérez `Project URL` et `anon public key`.
+4. Activez **pg_cron** (Database → Extensions) puis planifiez le moteur d'alertes quotidien :
+   ```sql
+   select cron.schedule('mpangi-pm-daily-alerts', '0 5 * * *', 'select generate_alerts();');
+   ```
+
+## 2. Configurer le projet local
+
+```bash
+cp .env.example .env.local
+# renseignez NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_ANON_KEY
+npm install
+npm run dev
+```
+
+Ouvrez [http://localhost:3000](http://localhost:3000), créez un compte via la page de connexion,
+puis promouvez-le administrateur depuis Supabase (SQL Editor) :
+
+```sql
+update profiles set role = 'admin'
+  where id = (select id from auth.users where email = 'vous@structure.cd');
+```
+
+## 3. Déployer sur Vercel
+
+1. Poussez ce dépôt sur GitHub.
+2. Sur [vercel.com](https://vercel.com) → **Add New Project** → importez le dépôt.
+3. Renseignez les variables d'environnement `NEXT_PUBLIC_SUPABASE_URL` et
+   `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Project Settings → Environment Variables).
+4. Déployez — Vercel détecte Next.js automatiquement (aucune configuration
+   supplémentaire nécessaire).
+
+## Structure du projet
+
+```
+app/
+  login/                  page de connexion / inscription
+  (app)/                  écrans protégés (redirigés vers /login sinon)
+    dashboard/             tableau de bord (KPI, retards, échéances)
+    contracts/             liste, création, détail d'un marché
+    responsibles/          annuaire responsables & services
+    notifications/         alertes générées par le moteur de délais
+    admin/                  gestion des rôles utilisateurs
+  actions/                Server Actions (create/update marché, paiements, etc.)
+components/               UI partagée (chips de statut/délai, formulaires, shell)
+lib/
+  delays.ts               calcul des jours restants / retard (miroir de la vue SQL)
+  format.ts                formatage montants/dates
+  supabase/                clients Supabase (browser, server, middleware)
+supabase/
+  migrations/              schéma SQL, RLS, triggers, vue de délais, moteur d'alertes
+  seed.sql                 données de démonstration
+public/
+  manifest.webmanifest, sw.js, offline.html   — PWA / mode hors-ligne
+design/
+  maquette.html            maquette interactive (référence visuelle)
+```
+
+## Modèle de données
+
+`departments`, `responsibles`, `contracts`, `contract_responsibles`,
+`contract_milestones`, `bidders` (soumissionnaires + gagnant), `payments`,
+`alerts`, `notifications`, `audit_logs` — voir `supabase/migrations/0001_init.sql`
+pour le détail des colonnes, contraintes et policies RLS par rôle
+(`admin`, `gestionnaire`, `direction`, `consultation`).
+
+Le calcul des délais (jours restants / retard, seuils 30-15-7 configurables
+par service dans `alert_thresholds`) est fait par la vue SQL `v_contracts_delay`
+et rejoué côté client par `lib/delays.ts` pour un affichage instantané pendant
+la saisie ou hors connexion.
+
+## Mode hors-ligne / PWA
+
+- `public/sw.js` met en cache les écrans essentiels (tableau de bord, liste des
+  marchés) et sert `offline.html` en repli si le réseau est indisponible.
+- L'indicateur en haut à droite de l'application reflète l'état de connexion
+  en temps réel (`navigator.onLine`).
+- Prochaine étape recommandée pour la Phase 4 (cf. cahier des charges) :
+  file d'attente IndexedDB pour les créations/paiements saisis hors ligne,
+  rejouée automatiquement à la reconnexion.
+
+## Prochaines étapes suggérées
+
+- Pièces jointes (devis, PV) via Supabase Storage.
+- Notifications e-mail/SMS/WhatsApp (extension post-MVP).
+- Rapports exportables en PDF en plus du CSV déjà disponible.

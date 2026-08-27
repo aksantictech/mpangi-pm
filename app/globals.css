@@ -1,0 +1,119 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #edf1ec;
+  --surface: #ffffff;
+  --surface-2: #f5f8f3;
+  --border: #d9e1d6;
+  --border-strong: #c3cdc0;
+  --text: #182420;
+  --text-muted: #5c6b61;
+  --text-faint: #8a968c;
+
+  --brand-900: #0e3b4d;
+  --brand-700: #155870;
+  --brand-600: #1e7490;
+  --brand-100: #dcebef;
+  --brand-50: #eff6f8;
+
+  --gold-500: #e3a23c;
+  --gold-600: #c7861f;
+  --gold-100: #fbebd2;
+
+  --ok-600: #2e9563;
+  --ok-100: #def3e6;
+  --warn-600: #c98a1e;
+  --warn-100: #f7e9ce;
+  --crit-600: #c4483f;
+  --crit-100: #f8dedb;
+  --neutral2-600: #7a6aa8;
+  --neutral2-100: #e9e4f5;
+
+  --font-display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "Consolas", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1713;
+    --surface: #172420;
+    --surface-2: #1c2b26;
+    --border: #2b3b34;
+    --border-strong: #3a4c44;
+    --text: #e7efe9;
+    --text-muted: #9fb0a6;
+    --text-faint: #71847a;
+
+    --brand-900: #dcebef;
+    --brand-700: #8fcbe0;
+    --brand-600: #6fb9d4;
+    --brand-100: #1c3a44;
+    --brand-50: #16303a;
+
+    --gold-500: #e8b25c;
+    --gold-600: #f0c57c;
+    --gold-100: #3a2f16;
+
+    --ok-600: #5bc98e;
+    --ok-100: #1b3327;
+    --warn-600: #e3b24c;
+    --warn-100: #3a2f14;
+    --crit-600: #e38178;
+    --crit-100: #3c211f;
+    --neutral2-600: #b3a2e0;
+    --neutral2-100: #2a2540;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f1713;
+  --surface: #172420;
+  --surface-2: #1c2b26;
+  --border: #2b3b34;
+  --border-strong: #3a4c44;
+  --text: #e7efe9;
+  --text-muted: #9fb0a6;
+  --text-faint: #71847a;
+
+  --brand-900: #dcebef;
+  --brand-700: #8fcbe0;
+  --brand-600: #6fb9d4;
+  --brand-100: #1c3a44;
+  --brand-50: #16303a;
+
+  --gold-500: #e8b25c;
+  --gold-600: #f0c57c;
+  --gold-100: #3a2f16;
+
+  --ok-600: #5bc98e;
+  --ok-100: #1b3327;
+  --warn-600: #e3b24c;
+  --warn-100: #3a2f14;
+  --crit-600: #e38178;
+  --crit-100: #3c211f;
+  --neutral2-600: #b3a2e0;
+  --neutral2-100: #2a2540;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: var(--brand-100);
+  color: var(--brand-900);
+}

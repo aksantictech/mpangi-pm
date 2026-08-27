@@ -1,0 +1,15 @@
+{
+  "name": "Mpangi-PM — Suivi des marchés",
+  "short_name": "Mpangi-PM",
+  "description": "Suivi des marchés, des délais et des paiements pour les coordinateurs de passation de marchés.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#edf1ec",
+  "theme_color": "#0e3b4d",
+  "lang": "fr",
+  "icons": [
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,797 @@
+<title>Mpangi·PM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  /* ============ Tokens ============ */
+  :root{
+    --bg:#EDF1EC;
+    --surface:#FFFFFF;
+    --surface-2:#F5F8F3;
+    --border:#D9E1D6;
+    --border-strong:#C3CDC0;
+    --text:#182420;
+    --text-muted:#5C6B61;
+    --text-faint:#8A968C;
+
+    --brand-900:#0E3B4D;
+    --brand-700:#155870;
+    --brand-600:#1E7490;
+    --brand-100:#DCEBEF;
+    --brand-50:#EFF6F8;
+
+    --gold-500:#E3A23C;
+    --gold-600:#C7861F;
+    --gold-100:#FBEBD2;
+
+    --ok-600:#2E9563;
+    --ok-100:#DEF3E6;
+    --warn-600:#C98A1E;
+    --warn-100:#F7E9CE;
+    --crit-600:#C4483F;
+    --crit-100:#F8DEDB;
+    --neutral2-600:#7A6AA8;
+    --neutral2-100:#E9E4F5;
+
+    --shadow: 0 1px 2px rgba(14,59,77,0.06), 0 6px 20px -8px rgba(14,59,77,0.14);
+    --radius: 10px;
+
+    --font-display:'Sora', 'Segoe UI', system-ui, sans-serif;
+    --font-body:'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+    --font-mono:'IBM Plex Mono', 'Consolas', monospace;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0F1713;
+      --surface:#172420;
+      --surface-2:#1C2B26;
+      --border:#2B3B34;
+      --border-strong:#3A4C44;
+      --text:#E7EFE9;
+      --text-muted:#9FB0A6;
+      --text-faint:#71847A;
+
+      --brand-900:#DCEBEF;
+      --brand-700:#8FCBE0;
+      --brand-600:#6FB9D4;
+      --brand-100:#1C3A44;
+      --brand-50:#16303A;
+
+      --gold-500:#E8B25C;
+      --gold-600:#F0C57C;
+      --gold-100:#3A2F16;
+
+      --ok-600:#5BC98E;
+      --ok-100:#1B3327;
+      --warn-600:#E3B24C;
+      --warn-100:#3A2F14;
+      --crit-600:#E38178;
+      --crit-100:#3C211F;
+      --neutral2-600:#B3A2E0;
+      --neutral2-100:#2A2540;
+
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -8px rgba(0,0,0,0.45);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0F1713;
+    --surface:#172420;
+    --surface-2:#1C2B26;
+    --border:#2B3B34;
+    --border-strong:#3A4C44;
+    --text:#E7EFE9;
+    --text-muted:#9FB0A6;
+    --text-faint:#71847A;
+
+    --brand-900:#DCEBEF;
+    --brand-700:#8FCBE0;
+    --brand-600:#6FB9D4;
+    --brand-100:#1C3A44;
+    --brand-50:#16303A;
+
+    --gold-500:#E8B25C;
+    --gold-600:#F0C57C;
+    --gold-100:#3A2F16;
+
+    --ok-600:#5BC98E;
+    --ok-100:#1B3327;
+    --warn-600:#E3B24C;
+    --warn-100:#3A2F14;
+    --crit-600:#E38178;
+    --crit-100:#3C211F;
+    --neutral2-600:#B3A2E0;
+    --neutral2-100:#2A2540;
+
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px -8px rgba(0,0,0,0.45);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    font-size:14.5px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:var(--font-display); text-wrap:balance; margin:0;}
+  .num{font-family:var(--font-mono); font-variant-numeric:tabular-nums;}
+  ::selection{background:var(--brand-100); color:var(--brand-900);}
+  a{color:inherit;}
+  button{font-family:inherit;}
+  :focus-visible{outline:2px solid var(--brand-600); outline-offset:2px;}
+
+  /* ============ Shell ============ */
+  .shell{
+    display:grid;
+    grid-template-columns:232px 1fr;
+    min-height:100vh;
+  }
+  @media (max-width:860px){
+    .shell{grid-template-columns:1fr;}
+    .sidebar{position:fixed; z-index:40; height:100vh; transform:translateX(-100%); transition:transform .25s ease;}
+    .sidebar.open{transform:translateX(0);}
+    .sidebar-scrim{display:none; position:fixed; inset:0; background:rgba(10,20,16,.4); z-index:39;}
+    .sidebar-scrim.open{display:block;}
+    .menu-btn{display:inline-flex !important;}
+  }
+
+  .sidebar{
+    background:var(--brand-900);
+    color:var(--brand-50, #EFF6F8);
+    padding:20px 14px;
+    display:flex;
+    flex-direction:column;
+    gap:22px;
+  }
+  :root:not([data-theme="light"]) .sidebar, :root[data-theme="dark"] .sidebar{color:#EAF3F6;}
+  .brand{display:flex; align-items:center; gap:10px; padding:4px 8px;}
+  .brand-mark{
+    width:34px; height:34px; border-radius:9px; flex:none;
+    background:linear-gradient(155deg, var(--gold-500), var(--gold-600));
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-display); font-weight:700; color:#3A2A08; font-size:15px;
+  }
+  .brand-name{font-family:var(--font-display); font-weight:600; font-size:16.5px; color:#fff; letter-spacing:.2px;}
+  .brand-sub{display:block; font-family:var(--font-body); font-weight:400; font-size:11px; color:#9FC3CE; letter-spacing:.4px; text-transform:uppercase; margin-top:1px;}
+
+  .nav{display:flex; flex-direction:column; gap:2px;}
+  .nav-label{font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:#7FA4AE; padding:14px 10px 6px;}
+  .nav-item{
+    display:flex; align-items:center; gap:10px;
+    padding:9px 10px; border-radius:8px;
+    color:#C7DEE3; font-size:13.6px; font-weight:500;
+    cursor:pointer; border:none; background:none; width:100%; text-align:left;
+  }
+  .nav-item svg{flex:none; opacity:.85;}
+  .nav-item:hover{background:rgba(255,255,255,.06); color:#fff;}
+  .nav-item.active{background:var(--gold-500); color:#3A2A08; font-weight:600;}
+  .nav-item.active svg{opacity:1;}
+  .nav-badge{
+    margin-left:auto; background:var(--crit-600); color:#fff; font-size:10.5px; font-weight:600;
+    border-radius:20px; padding:1px 7px; font-family:var(--font-mono);
+  }
+  .nav-item.active .nav-badge{background:#3A2A08; color:var(--gold-100);}
+
+  .sidebar-foot{margin-top:auto; padding:10px 8px; font-size:11.5px; color:#6E97A1;}
+
+  /* ============ Topbar ============ */
+  .main{display:flex; flex-direction:column; min-width:0;}
+  .topbar{
+    display:flex; align-items:center; gap:14px;
+    padding:14px 24px; border-bottom:1px solid var(--border);
+    background:var(--surface); position:sticky; top:0; z-index:10;
+  }
+  .menu-btn{display:none; align-items:center; justify-content:center; width:32px; height:32px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); cursor:pointer;}
+  .page-title{font-size:19px; font-weight:600;}
+  .page-sub{font-size:12.5px; color:var(--text-muted); margin-top:2px;}
+  .search{
+    display:flex; align-items:center; gap:8px;
+    background:var(--surface-2); border:1px solid var(--border);
+    border-radius:8px; padding:7px 12px; width:280px; color:var(--text-faint); font-size:13px;
+  }
+  .search input{border:none; background:none; outline:none; color:var(--text); font-size:13px; width:100%; font-family:inherit;}
+  .conn-pill{
+    display:flex; align-items:center; gap:6px; font-size:12px; font-weight:500;
+    padding:5px 10px; border-radius:20px; background:var(--ok-100); color:var(--ok-600);
+    white-space:nowrap;
+  }
+  .conn-dot{width:7px; height:7px; border-radius:50%; background:var(--ok-600); box-shadow:0 0 0 3px color-mix(in srgb, var(--ok-600) 22%, transparent);}
+  .avatar{
+    width:32px; height:32px; border-radius:50%; background:var(--brand-100); color:var(--brand-900);
+    display:flex; align-items:center; justify-content:center; font-weight:600; font-size:12.5px; flex:none;
+  }
+  .topbar-right{display:flex; align-items:center; gap:12px; margin-left:auto;}
+
+  .content{padding:22px 24px 60px; flex:1; min-width:0;}
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* ============ KPI tiles ============ */
+  .kpi-row{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:18px;}
+  @media (max-width:1180px){.kpi-row{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:520px){.kpi-row{grid-template-columns:1fr;}}
+  .kpi{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    padding:14px 16px; box-shadow:var(--shadow);
+    display:flex; flex-direction:column; gap:6px;
+  }
+  .kpi-top{display:flex; align-items:center; justify-content:space-between;}
+  .kpi-label{font-size:12px; color:var(--text-muted); font-weight:500;}
+  .kpi-icon{width:26px; height:26px; border-radius:7px; display:flex; align-items:center; justify-content:center;}
+  .kpi-value{font-family:var(--font-mono); font-size:25px; font-weight:600; letter-spacing:-.3px;}
+  .kpi-delta{font-size:11.5px; color:var(--text-faint);}
+  .kpi.crit .kpi-value{color:var(--crit-600);}
+  .kpi.warn .kpi-value{color:var(--warn-600);}
+  .kpi.ok .kpi-value{color:var(--ok-600);}
+  .kpi.crit .kpi-icon{background:var(--crit-100); color:var(--crit-600);}
+  .kpi.warn .kpi-icon{background:var(--warn-100); color:var(--warn-600);}
+  .kpi.ok .kpi-icon{background:var(--ok-100); color:var(--ok-600);}
+  .kpi.brand .kpi-icon{background:var(--brand-100); color:var(--brand-700);}
+
+  .panels-row{display:grid; grid-template-columns:1.3fr 1fr; gap:14px; margin-bottom:16px; align-items:start;}
+  @media (max-width:980px){.panels-row{grid-template-columns:1fr;}}
+
+  .panel{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+    box-shadow:var(--shadow); overflow:hidden;
+  }
+  .panel-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 16px; border-bottom:1px solid var(--border);
+  }
+  .panel-head h3{font-size:14.5px; font-weight:600;}
+  .panel-head .hint{font-size:11.5px; color:var(--text-faint); font-weight:400;}
+  .panel-body{padding:6px 0;}
+  .link-btn{font-size:12px; color:var(--brand-600); font-weight:600; cursor:pointer; background:none; border:none;}
+
+  /* ============ status chips ============ */
+  .chip{
+    display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:20px;
+    font-size:11.5px; font-weight:600; white-space:nowrap;
+  }
+  .chip::before{content:''; width:6px; height:6px; border-radius:50%; background:currentColor;}
+  .chip.st-brouillon{background:var(--surface-2); color:var(--text-muted); border:1px solid var(--border-strong);}
+  .chip.st-cours{background:var(--brand-100); color:var(--brand-700);}
+  .chip.st-surveiller{background:var(--warn-100); color:var(--warn-600);}
+  .chip.st-retard{background:var(--crit-100); color:var(--crit-600);}
+  .chip.st-suspendu{background:var(--neutral2-100); color:var(--neutral2-600);}
+  .chip.st-cloture{background:var(--ok-100); color:var(--ok-600);}
+  .chip.st-annule{background:var(--surface-2); color:var(--text-faint); text-decoration:line-through;}
+
+  .delay-chip{font-family:var(--font-mono); font-size:11.5px; font-weight:600; padding:2px 8px; border-radius:6px;}
+  .delay-chip.far{background:var(--ok-100); color:var(--ok-600);}
+  .delay-chip.pre{background:var(--warn-100); color:var(--warn-600);}
+  .delay-chip.alert{background:var(--warn-100); color:var(--warn-600);}
+  .delay-chip.urgent{background:var(--crit-100); color:var(--crit-600);}
+  .delay-chip.late{background:var(--crit-600); color:#fff;}
+  .delay-chip.done{background:var(--surface-2); color:var(--text-faint);}
+
+  /* ============ Retard list ============ */
+  .retard-row{display:flex; align-items:center; gap:12px; padding:10px 16px; border-bottom:1px solid var(--border);}
+  .retard-row:last-child{border-bottom:none;}
+  .retard-code{font-family:var(--font-mono); font-size:11.5px; color:var(--text-faint); width:88px; flex:none;}
+  .retard-main{min-width:0; flex:1;}
+  .retard-title{font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .retard-meta{font-size:11.5px; color:var(--text-muted); margin-top:1px;}
+  .retard-days{font-family:var(--font-mono); font-weight:700; color:var(--crit-600); font-size:13px; text-align:right; flex:none;}
+  .retard-days span{display:block; font-family:var(--font-body); font-weight:500; font-size:10px; color:var(--text-faint);}
+
+  /* ============ Distribution bars ============ */
+  .dist{padding:12px 16px 16px;}
+  .dist-row{display:grid; grid-template-columns:110px 1fr 34px; align-items:center; gap:10px; margin-bottom:9px; font-size:12px;}
+  .dist-row span:first-child{color:var(--text-muted);}
+  .dist-track{height:8px; background:var(--surface-2); border-radius:5px; overflow:hidden;}
+  .dist-fill{height:100%; border-radius:5px;}
+  .dist-row .num{text-align:right; color:var(--text-muted);}
+
+  /* ============ Tables ============ */
+  .table-wrap{overflow-x:auto;}
+  table{width:100%; border-collapse:collapse; font-size:13px; min-width:760px;}
+  thead th{
+    text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.06em;
+    color:var(--text-faint); font-weight:600; padding:9px 16px; border-bottom:1px solid var(--border);
+    background:var(--surface-2); white-space:nowrap;
+  }
+  tbody td{padding:11px 16px; border-bottom:1px solid var(--border); vertical-align:middle;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:var(--surface-2);}
+  .code-cell{font-family:var(--font-mono); font-size:12px; color:var(--text-muted);}
+  .contract-name{font-weight:600; font-size:13px;}
+  .contract-service{font-size:11.5px; color:var(--text-faint);}
+  .resp{display:flex; align-items:center; gap:7px;}
+  .resp-avatar{
+    width:24px; height:24px; border-radius:50%; background:var(--brand-100); color:var(--brand-700);
+    display:flex; align-items:center; justify-content:center; font-size:10.5px; font-weight:700; flex:none;
+  }
+  .amount{font-family:var(--font-mono); text-align:right; display:block;}
+  .amount-sub{font-size:11px; color:var(--text-faint); text-align:right;}
+
+  /* filters */
+  .filters{display:flex; flex-wrap:wrap; gap:8px; padding:14px 16px; border-bottom:1px solid var(--border);}
+  .fselect, .fsearch{
+    border:1px solid var(--border-strong); background:var(--surface); color:var(--text);
+    border-radius:7px; padding:7px 10px; font-size:12.5px; font-family:inherit;
+  }
+  .fsearch{flex:1; min-width:180px;}
+  .fselect{cursor:pointer;}
+
+  .card-title-row{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:10px;}
+  .btn{
+    display:inline-flex; align-items:center; gap:7px; padding:8px 14px; border-radius:8px;
+    font-size:13px; font-weight:600; cursor:pointer; border:1px solid transparent;
+  }
+  .btn-primary{background:var(--brand-900); color:#fff;}
+  .btn-primary:hover{background:var(--brand-700);}
+  .btn-ghost{background:var(--surface); border-color:var(--border-strong); color:var(--text);}
+
+  /* ============ Detail view ============ */
+  .detail-head{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:18px 20px; margin-bottom:14px; display:flex; flex-wrap:wrap; gap:18px; justify-content:space-between;
+  }
+  .detail-id{font-family:var(--font-mono); font-size:12px; color:var(--text-faint); margin-bottom:4px;}
+  .detail-title{font-size:20px; font-weight:600; max-width:520px;}
+  .detail-tags{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;}
+  .detail-stats{display:flex; gap:26px; flex-wrap:wrap;}
+  .dstat-label{font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.05em;}
+  .dstat-value{font-family:var(--font-mono); font-size:18px; font-weight:600; margin-top:2px;}
+  .dstat-value.crit{color:var(--crit-600);}
+
+  .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  @media (max-width:900px){.grid-2{grid-template-columns:1fr;}}
+
+  .kv{padding:14px 16px;}
+  .kv-row{display:flex; justify-content:space-between; gap:12px; padding:7px 0; border-bottom:1px dashed var(--border); font-size:13px;}
+  .kv-row:last-child{border-bottom:none;}
+  .kv-row .k{color:var(--text-muted);}
+  .kv-row .v{font-weight:500; text-align:right;}
+
+  .timeline{padding:14px 16px;}
+  .tl-item{display:flex; gap:12px; padding:9px 0;}
+  .tl-dot-col{display:flex; flex-direction:column; align-items:center;}
+  .tl-dot{width:10px; height:10px; border-radius:50%; margin-top:4px; flex:none;}
+  .tl-line{width:1.5px; flex:1; background:var(--border-strong); margin-top:2px;}
+  .tl-main{padding-bottom:4px;}
+  .tl-title{font-size:12.5px; font-weight:600;}
+  .tl-meta{font-size:11.5px; color:var(--text-faint); margin-top:1px;}
+
+  .bidder-card{
+    border:1px solid var(--border); border-radius:9px; padding:12px 14px; display:flex; flex-direction:column; gap:6px;
+    background:var(--surface-2);
+  }
+  .bidder-card.winner{background:var(--gold-100); border-color:var(--gold-600);}
+  .bidder-top{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+  .bidder-name{font-weight:600; font-size:13.5px;}
+  .winner-badge{
+    display:inline-flex; align-items:center; gap:4px; background:var(--gold-500); color:#3A2A08;
+    font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:20px; text-transform:uppercase; letter-spacing:.03em;
+  }
+  .bidder-contact{font-size:12px; color:var(--text-muted); display:flex; flex-direction:column; gap:2px;}
+  .bidder-amount{font-family:var(--font-mono); font-size:13px; font-weight:600; margin-top:2px;}
+  .bidders-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:14px 16px;}
+  @media (max-width:640px){.bidders-grid{grid-template-columns:1fr;}}
+
+  .section-title{font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--text-faint); font-weight:600; margin:22px 0 10px;}
+
+  .note-banner{
+    display:flex; gap:10px; align-items:flex-start; background:var(--brand-50); border:1px solid var(--brand-100);
+    color:var(--brand-900); border-radius:9px; padding:12px 14px; font-size:12.5px; margin-bottom:18px;
+  }
+  :root:not([data-theme="light"]) .note-banner, :root[data-theme="dark"] .note-banner{ color:var(--text); }
+</style>
+
+<div class="shell">
+  <div class="sidebar-scrim" id="scrim"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">M</div>
+      <div>
+        <div class="brand-name">Mpangi·PM</div>
+        <span class="brand-sub">Passation des marchés</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-label">Pilotage</div>
+      <button class="nav-item active" data-view="dashboard">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="8.5" width="3.5" height="6" rx="1" fill="currentColor"/><rect x="6.5" y="4.5" width="3.5" height="10" rx="1" fill="currentColor"/><rect x="11.5" y="1.5" width="3.5" height="13" rx="1" fill="currentColor"/></svg>
+        Tableau de bord
+      </button>
+      <button class="nav-item" data-view="list">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2.5" width="13" height="2.6" rx="1" fill="currentColor"/><rect x="1.5" y="6.7" width="13" height="2.6" rx="1" fill="currentColor"/><rect x="1.5" y="10.9" width="13" height="2.6" rx="1" fill="currentColor"/></svg>
+        Marchés
+        <span class="nav-badge">24</span>
+      </button>
+      <button class="nav-item" data-view="detail">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 1.5h7l3 3v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.3"/><path d="M5 8h6M5 10.6h6M5 5.4h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Détail marché
+      </button>
+      <button class="nav-item">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5 1.5 5v6L8 14.5 14.5 11V5L8 1.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+        Échéances &amp; alertes
+        <span class="nav-badge">7</span>
+      </button>
+      <button class="nav-item">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3l2 1.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Paiements
+      </button>
+
+      <div class="nav-label">Organisation</div>
+      <button class="nav-item">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5.2" r="2.6" stroke="currentColor" stroke-width="1.3"/><path d="M2.5 14c0-2.8 2.5-4.6 5.5-4.6S13.5 11.2 13.5 14" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Responsables
+      </button>
+      <button class="nav-item">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.6 1.7 5.4 8 9.2l6.3-3.8L8 1.6Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M1.7 10.6 8 14.4l6.3-3.8M1.7 8 8 11.8 14.3 8" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+        Notifications
+      </button>
+      <button class="nav-item">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v9.4M8 11.4 4.6 8M8 11.4 11.4 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12.5v1a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Exports / rapports
+      </button>
+      <button class="nav-item">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.8v1.6M8 12.6v1.6M14.2 8h-1.6M3.4 8H1.8M12.3 3.7l-1.1 1.1M4.8 11.2l-1.1 1.1M12.3 12.3l-1.1-1.1M4.8 4.8 3.7 3.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Administration
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">RDC · Kinshasa<br>v1.0 — MVP</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+      <div>
+        <div class="page-title" id="pageTitle">Tableau de bord</div>
+        <div class="page-sub" id="pageSub">Vue globale des marchés en cours pour le coordinateur</div>
+      </div>
+      <div class="topbar-right">
+        <div class="search"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.4"/><path d="m11.2 11.2 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><input placeholder="Rechercher un marché, un code…"></div>
+        <div class="conn-pill"><span class="conn-dot"></span>En ligne · synchronisé</div>
+        <div class="avatar">JK</div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ===================== DASHBOARD ===================== -->
+      <section class="view active" id="view-dashboard">
+        <div class="note-banner">
+          ⓘ Cette vue reste consultable hors connexion : les 24 derniers marchés sont mis en cache sur l'appareil et se synchronisent dès le retour du réseau.
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi brand">
+            <div class="kpi-top"><span class="kpi-label">Total marchés</span>
+              <span class="kpi-icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/></svg></span>
+            </div>
+            <div class="kpi-value num">24</div>
+            <div class="kpi-delta">3 clôturés ce mois</div>
+          </div>
+          <div class="kpi warn">
+            <div class="kpi-top"><span class="kpi-label">Échéance ≤ 30 j</span>
+              <span class="kpi-icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3l2 1.3" stroke="currentColor" stroke-width="1.3"/></svg></span>
+            </div>
+            <div class="kpi-value num">6</div>
+            <div class="kpi-delta">dont 2 en alerte critique (≤7 j)</div>
+          </div>
+          <div class="kpi crit">
+            <div class="kpi-top"><span class="kpi-label">Marchés en retard</span>
+              <span class="kpi-icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 1.5 14.9 13.5H1.1L8 1.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 6.3v3M8 11.3v.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span>
+            </div>
+            <div class="kpi-value num">4</div>
+            <div class="kpi-delta">retard moyen : 12 jours</div>
+          </div>
+          <div class="kpi ok">
+            <div class="kpi-top"><span class="kpi-label">Clôturés</span>
+              <span class="kpi-icon"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8.5 6.3 12 13 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+            <div class="kpi-value num">9</div>
+            <div class="kpi-delta">sur les 12 derniers mois</div>
+          </div>
+        </div>
+
+        <div class="kpi-row" style="grid-template-columns:repeat(3,1fr);">
+          <div class="kpi brand">
+            <div class="kpi-top"><span class="kpi-label">Montant total engagé</span></div>
+            <div class="kpi-value num">4,82 M USD</div>
+            <div class="kpi-delta">≈ 12,3 Md CDF équivalent</div>
+          </div>
+          <div class="kpi ok">
+            <div class="kpi-top"><span class="kpi-label">Montant déjà payé</span></div>
+            <div class="kpi-value num">2,95 M USD</div>
+            <div class="kpi-delta">61 % du montant engagé</div>
+          </div>
+          <div class="kpi warn">
+            <div class="kpi-top"><span class="kpi-label">Solde restant à payer</span></div>
+            <div class="kpi-value num">1,87 M USD</div>
+            <div class="kpi-delta">calculé automatiquement</div>
+          </div>
+        </div>
+
+        <div class="panels-row">
+          <div class="panel">
+            <div class="panel-head"><h3>Marchés en retard — les plus critiques</h3><button class="link-btn">Voir tout →</button></div>
+            <div class="panel-body">
+              <div class="retard-row">
+                <span class="retard-code">MP-2026-014</span>
+                <div class="retard-main">
+                  <div class="retard-title">Réhabilitation route Kinshasa–Matadi (tronçon 3)</div>
+                  <div class="retard-meta">Resp. J. Kabongo · Infrastructures</div>
+                </div>
+                <div class="retard-days">18 j<span>de retard</span></div>
+              </div>
+              <div class="retard-row">
+                <span class="retard-code">MP-2026-009</span>
+                <div class="retard-main">
+                  <div class="retard-title">Fourniture équipements — Hôpital Général de Réf.</div>
+                  <div class="retard-meta">Resp. N. Mbuyi · Santé</div>
+                </div>
+                <div class="retard-days">11 j<span>de retard</span></div>
+              </div>
+              <div class="retard-row">
+                <span class="retard-code">MP-2026-021</span>
+                <div class="retard-main">
+                  <div class="retard-title">Construction clôture — Direction Provinciale</div>
+                  <div class="retard-meta">Resp. A. Tshimanga · Éducation</div>
+                </div>
+                <div class="retard-days">6 j<span>de retard</span></div>
+              </div>
+              <div class="retard-row">
+                <span class="retard-code">MP-2026-003</span>
+                <div class="retard-main">
+                  <div class="retard-title">Maintenance groupes électrogènes régionaux</div>
+                  <div class="retard-meta">Resp. P. Ilunga · Énergie</div>
+                </div>
+                <div class="retard-days">3 j<span>de retard</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>Répartition par statut</h3><span class="hint">24 marchés</span></div>
+            <div class="dist">
+              <div class="dist-row"><span>En cours</span><div class="dist-track"><div class="dist-fill" style="width:46%;background:var(--brand-600)"></div></div><span class="num">11</span></div>
+              <div class="dist-row"><span>À surveiller</span><div class="dist-track"><div class="dist-fill" style="width:17%;background:var(--warn-600)"></div></div><span class="num">4</span></div>
+              <div class="dist-row"><span>En retard</span><div class="dist-track"><div class="dist-fill" style="width:17%;background:var(--crit-600)"></div></div><span class="num">4</span></div>
+              <div class="dist-row"><span>Clôturé</span><div class="dist-track"><div class="dist-fill" style="width:38%;background:var(--ok-600)"></div></div><span class="num">9</span></div>
+              <div class="dist-row"><span>Suspendu</span><div class="dist-track"><div class="dist-fill" style="width:8%;background:var(--neutral2-600)"></div></div><span class="num">2</span></div>
+              <div class="dist-row"><span>Brouillon</span><div class="dist-track"><div class="dist-fill" style="width:8%;background:var(--text-faint)"></div></div><span class="num">2</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Marchés arrivant à échéance (30 prochains jours)</h3><button class="link-btn">Voir l'agenda →</button></div>
+          <div class="table-wrap">
+          <table>
+            <thead><tr><th>Code</th><th>Marché</th><th>Responsable</th><th>Échéance</th><th>Statut</th><th>Solde</th></tr></thead>
+            <tbody>
+              <tr><td class="code-cell">MP-2026-017</td><td><div class="contract-name">Fourniture mobilier scolaire — Zone Nord</div></td><td><div class="resp"><span class="resp-avatar">RM</span>R. Mulumba</div></td><td class="num">14 sept. 2026</td><td><span class="delay-chip urgent">J-7</span></td><td><span class="amount num">18 400 USD</span></td></tr>
+              <tr><td class="code-cell">MP-2026-011</td><td><div class="contract-name">Réfection toiture — Centre de santé Bandal</div></td><td><div class="resp"><span class="resp-avatar">NM</span>N. Mbuyi</div></td><td class="num">21 sept. 2026</td><td><span class="delay-chip alert">J-14</span></td><td><span class="amount num">9 200 USD</span></td></tr>
+              <tr><td class="code-cell">MP-2026-019</td><td><div class="contract-name">Acquisition véhicules de supervision</div></td><td><div class="resp"><span class="resp-avatar">JK</span>J. Kabongo</div></td><td class="num">2 oct. 2026</td><td><span class="delay-chip pre">J-25</span></td><td><span class="amount num">64 000 USD</span></td></tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== LISTE ===================== -->
+      <section class="view" id="view-list">
+        <div class="panel">
+          <div class="filters">
+            <div class="fsearch" style="display:flex;align-items:center;gap:6px;"><svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.4"/><path d="m11.2 11.2 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><input placeholder="Code ou intitulé…" style="border:none;background:none;outline:none;font:inherit;width:100%;color:var(--text);"></div>
+            <select class="fselect"><option>Tous les statuts</option><option>En cours</option><option>À surveiller</option><option>En retard</option><option>Clôturé</option></select>
+            <select class="fselect"><option>Tous les responsables</option><option>J. Kabongo</option><option>N. Mbuyi</option><option>A. Tshimanga</option></select>
+            <select class="fselect"><option>Tous les services</option><option>Infrastructures</option><option>Santé</option><option>Éducation</option><option>Énergie</option></select>
+            <select class="fselect"><option>Toutes échéances</option><option>≤ 7 jours</option><option>≤ 15 jours</option><option>≤ 30 jours</option><option>En retard</option></select>
+            <button class="btn btn-ghost" style="margin-left:auto;">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2v9.4M8 11.4 4.6 8M8 11.4 11.4 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 12.5v1a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              Exporter
+            </button>
+            <button class="btn btn-primary">+ Nouveau marché</button>
+          </div>
+          <div class="table-wrap">
+          <table>
+            <thead><tr><th>Code</th><th>Marché</th><th>Responsable</th><th>Statut</th><th>Échéance</th><th>Montant</th><th>Soumissionnaire retenu</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="code-cell">MP-2026-014</td>
+                <td><div class="contract-name">Réhabilitation route Kinshasa–Matadi (tronçon 3)</div><div class="contract-service">Infrastructures</div></td>
+                <td><div class="resp"><span class="resp-avatar">JK</span>J. Kabongo</div></td>
+                <td><span class="chip st-retard">En retard</span></td>
+                <td><span class="delay-chip late">+18 j</span></td>
+                <td><span class="amount num">312 000 USD</span><span class="amount-sub">solde 96 000</span></td>
+                <td>SOFRATEC Sarl</td>
+              </tr>
+              <tr>
+                <td class="code-cell">MP-2026-017</td>
+                <td><div class="contract-name">Fourniture mobilier scolaire — Zone Nord</div><div class="contract-service">Éducation</div></td>
+                <td><div class="resp"><span class="resp-avatar">RM</span>R. Mulumba</div></td>
+                <td><span class="chip st-surveiller">À surveiller</span></td>
+                <td><span class="delay-chip urgent">J-7</span></td>
+                <td><span class="amount num">18 400 USD</span><span class="amount-sub">solde 18 400</span></td>
+                <td>Ets. Bomoyi</td>
+              </tr>
+              <tr>
+                <td class="code-cell">MP-2026-009</td>
+                <td><div class="contract-name">Fourniture équipements — Hôpital Général de Réf.</div><div class="contract-service">Santé</div></td>
+                <td><div class="resp"><span class="resp-avatar">NM</span>N. Mbuyi</div></td>
+                <td><span class="chip st-retard">En retard</span></td>
+                <td><span class="delay-chip late">+11 j</span></td>
+                <td><span class="amount num">87 500 USD</span><span class="amount-sub">solde 22 500</span></td>
+                <td>MEDICONGO SA</td>
+              </tr>
+              <tr>
+                <td class="code-cell">MP-2026-022</td>
+                <td><div class="contract-name">Construction latrines — 6 écoles primaires</div><div class="contract-service">Éducation</div></td>
+                <td><div class="resp"><span class="resp-avatar">AT</span>A. Tshimanga</div></td>
+                <td><span class="chip st-cours">En cours</span></td>
+                <td><span class="delay-chip far">54 j</span></td>
+                <td><span class="amount num">41 000 USD</span><span class="amount-sub">solde 28 000</span></td>
+                <td>Groupe KIVU-BTP</td>
+              </tr>
+              <tr>
+                <td class="code-cell">MP-2026-003</td>
+                <td><div class="contract-name">Maintenance groupes électrogènes régionaux</div><div class="contract-service">Énergie</div></td>
+                <td><div class="resp"><span class="resp-avatar">PI</span>P. Ilunga</div></td>
+                <td><span class="chip st-retard">En retard</span></td>
+                <td><span class="delay-chip late">+3 j</span></td>
+                <td><span class="amount num">54 200 USD</span><span class="amount-sub">solde 12 200</span></td>
+                <td>PowerServ RDC</td>
+              </tr>
+              <tr>
+                <td class="code-cell">MP-2026-026</td>
+                <td><div class="contract-name">Réfection bâtiment administratif provincial</div><div class="contract-service">Infrastructures</div></td>
+                <td><div class="resp"><span class="resp-avatar">JK</span>J. Kabongo</div></td>
+                <td><span class="chip st-cloture">Clôturé</span></td>
+                <td><span class="delay-chip done">Terminé</span></td>
+                <td><span class="amount num">122 000 USD</span><span class="amount-sub">solde 0</span></td>
+                <td>SOFRATEC Sarl</td>
+              </tr>
+              <tr>
+                <td class="code-cell">MP-2026-028</td>
+                <td><div class="contract-name">Étude de faisabilité — extension réseau eau potable</div><div class="contract-service">Infrastructures</div></td>
+                <td><div class="resp"><span class="resp-avatar">RM</span>R. Mulumba</div></td>
+                <td><span class="chip st-brouillon">Brouillon</span></td>
+                <td><span class="delay-chip far">—</span></td>
+                <td><span class="amount num">—</span></td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td class="code-cell">MP-2026-030</td>
+                <td><div class="contract-name">Fourniture carburant — parc automobile</div><div class="contract-service">Énergie</div></td>
+                <td><div class="resp"><span class="resp-avatar">PI</span>P. Ilunga</div></td>
+                <td><span class="chip st-suspendu">Suspendu</span></td>
+                <td><span class="delay-chip pre">J-22</span></td>
+                <td><span class="amount num">33 000 USD</span><span class="amount-sub">solde 33 000</span></td>
+                <td>PowerServ RDC</td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== DETAIL ===================== -->
+      <section class="view" id="view-detail">
+        <div class="detail-head">
+          <div>
+            <div class="detail-id">MP-2026-014 · Infrastructures</div>
+            <div class="detail-title">Réhabilitation route Kinshasa–Matadi (tronçon 3)</div>
+            <div class="detail-tags">
+              <span class="chip st-retard">En retard</span>
+              <span class="delay-chip late">+18 jours</span>
+              <span class="chip st-cours" style="background:var(--surface-2);color:var(--text-muted);">Contrat signé</span>
+            </div>
+          </div>
+          <div class="detail-stats">
+            <div><div class="dstat-label">Échéance contractuelle</div><div class="dstat-value">28 juil. 2026</div></div>
+            <div><div class="dstat-label">Retard</div><div class="dstat-value crit">18 jours</div></div>
+            <div><div class="dstat-label">Responsable principal</div><div class="dstat-value" style="font-family:var(--font-body);font-size:14px;">J. Kabongo</div></div>
+            <div><div class="dstat-label">Solde restant</div><div class="dstat-value">96 000 $</div></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h3>Informations du marché</h3></div>
+            <div class="kv">
+              <div class="kv-row"><span class="k">Type / catégorie</span><span class="v">Travaux publics</span></div>
+              <div class="kv-row"><span class="k">Service concerné</span><span class="v">Direction des Infrastructures</span></div>
+              <div class="kv-row"><span class="k">Date de lancement</span><span class="v num">3 févr. 2026</span></div>
+              <div class="kv-row"><span class="k">Date de signature</span><span class="v num">18 févr. 2026</span></div>
+              <div class="kv-row"><span class="k">Durée prévue</span><span class="v num">160 jours</span></div>
+              <div class="kv-row"><span class="k">Responsables associés</span><span class="v">A. Tshimanga (suivi technique)</span></div>
+              <div class="kv-row"><span class="k">Montant total</span><span class="v num">312 000 USD</span></div>
+              <div class="kv-row"><span class="k">Montant payé</span><span class="v num">216 000 USD</span></div>
+              <div class="kv-row"><span class="k">Solde restant</span><span class="v num" style="color:var(--crit-600);">96 000 USD</span></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>Échéances &amp; historique</h3></div>
+            <div class="timeline">
+              <div class="tl-item">
+                <div class="tl-dot-col"><div class="tl-dot" style="background:var(--ok-600);"></div><div class="tl-line"></div></div>
+                <div class="tl-main"><div class="tl-title">Marché créé et attribué</div><div class="tl-meta">3 févr. 2026 — par J. Kabongo</div></div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot-col"><div class="tl-dot" style="background:var(--ok-600);"></div><div class="tl-line"></div></div>
+                <div class="tl-main"><div class="tl-title">Paiement enregistré — 216 000 USD</div><div class="tl-meta">30 mai 2026 — avance + décompte n°1</div></div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot-col"><div class="tl-dot" style="background:var(--warn-600);"></div><div class="tl-line"></div></div>
+                <div class="tl-main"><div class="tl-title">Alerte J-15 déclenchée</div><div class="tl-meta">13 juil. 2026 — notifiée à J. Kabongo et superviseur</div></div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-dot-col"><div class="tl-dot" style="background:var(--crit-600);"></div></div>
+                <div class="tl-main"><div class="tl-title">Échéance dépassée — statut passé à « En retard »</div><div class="tl-meta">28 juil. 2026 — retard actuel : 18 jours</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title">Soumissionnaires &amp; attribution</div>
+        <div class="panel">
+          <div class="bidders-grid">
+            <div class="bidder-card winner">
+              <div class="bidder-top"><span class="bidder-name">SOFRATEC Sarl</span><span class="winner-badge">★ Gagnant</span></div>
+              <div class="bidder-contact">Contact : Didier Kasongo — Directeur des opérations<br>+243 970 112 345 · d.kasongo@sofratec.cd</div>
+              <div class="bidder-amount num">Offre retenue : 312 000 USD</div>
+            </div>
+            <div class="bidder-card">
+              <div class="bidder-top"><span class="bidder-name">Groupe KIVU-BTP</span></div>
+              <div class="bidder-contact">Contact : Espérance Mwamba — Chargée d'affaires<br>+243 992 445 210 · contact@kivubtp.cd</div>
+              <div class="bidder-amount num">Offre : 338 500 USD</div>
+            </div>
+            <div class="bidder-card">
+              <div class="bidder-top"><span class="bidder-name">Congo Routes &amp; Ponts</span></div>
+              <div class="bidder-contact">Contact : Fabrice Lumbala — Gérant<br>+243 815 660 771 · f.lumbala@crp-rdc.com</div>
+              <div class="bidder-amount num">Offre : 356 900 USD</div>
+            </div>
+            <div class="bidder-card">
+              <div class="bidder-top"><span class="bidder-name">Ets. Bomoyi Construction</span></div>
+              <div class="bidder-contact">Contact : Grâce Ndaya — Responsable soumission<br>+243 819 003 288 · soumissions@bomoyi.cd</div>
+              <div class="bidder-amount num">Offre : 329 000 USD</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  const views = {dashboard:'view-dashboard', list:'view-list', detail:'view-detail'};
+  const titles = {
+    dashboard:['Tableau de bord','Vue globale des marchés en cours pour le coordinateur'],
+    list:['Liste des marchés','24 marchés · recherche, filtres et export'],
+    detail:['Détail du marché','MP-2026-014 — Réhabilitation route Kinshasa–Matadi']
+  };
+  document.querySelectorAll('.nav-item[data-view]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.nav-item[data-view]').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const key = btn.dataset.view;
+      Object.values(views).forEach(id=>document.getElementById(id).classList.remove('active'));
+      document.getElementById(views[key]).classList.add('active');
+      document.getElementById('pageTitle').textContent = titles[key][0];
+      document.getElementById('pageSub').textContent = titles[key][1];
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('scrim').classList.remove('open');
+    });
+  });
+  const menuBtn = document.getElementById('menuBtn');
+  const sidebar = document.getElementById('sidebar');
+  const scrim = document.getElementById('scrim');
+  menuBtn.addEventListener('click', ()=>{ sidebar.classList.toggle('open'); scrim.classList.toggle('open'); });
+  scrim.addEventListener('click', ()=>{ sidebar.classList.remove('open'); scrim.classList.remove('open'); });
+</script>
