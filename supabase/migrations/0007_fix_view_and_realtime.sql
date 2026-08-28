@@ -1,6 +1,13 @@
 -- ============================================================================
 -- Mpangi-PM — corrige la vue de délais (colonnes manquantes) + active le
 -- temps réel sur les tables clés
+--
+-- ⚠️ NE PAS EXÉCUTER TEL QUEL : `create or replace view` échoue ici avec
+-- "cannot change name of view column" (Postgres n'autorise pas d'insérer
+-- de nouvelles colonnes au milieu d'une vue existante). Passez directement
+-- à 0008_fix_view_column_order.sql, qui corrige ce point (drop + recreate)
+-- et rejoue aussi l'activation du temps réel au cas où cette transaction
+-- ait été annulée.
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
