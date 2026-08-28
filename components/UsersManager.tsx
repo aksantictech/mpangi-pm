@@ -3,7 +3,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { RoleSelect } from "@/components/RoleSelect";
-import { updateUserDetails, updateUserRoleLabel, toggleUserActive, toggleUserArchived } from "@/app/actions/org";
+import {
+  updateUserDetails,
+  updateUserRoleLabel,
+  toggleUserActive,
+  toggleUserArchived,
+  updateUserPassword,
+} from "@/app/actions/org";
 import { formatDate } from "@/lib/format";
 import type { Department, Profile } from "@/types/database";
 
@@ -19,8 +25,25 @@ function UserRow({ user, departments }: { user: Profile; departments: Department
     department_id: user.department_id ?? "",
   });
   const [roleLabel, setRoleLabel] = useState(user.custom_role_label ?? "");
+  const [newPassword, setNewPassword] = useState("");
+  const [passwordResult, setPasswordResult] = useState<string | null>(null);
+  const [passwordLoading, setPasswordLoading] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
 
   const input = "rounded-lg border border-border-strong bg-surface px-2 py-1 text-xs outline-none focus:border-brand-600";
+
+  async function handleResetPassword() {
+    setPasswordLoading(true);
+    setPasswordError(null);
+    setPasswordResult(null);
+    const fd = new FormData();
+    fd.set("password", newPassword);
+    const result = await updateUserPassword(user.id, fd);
+    setPasswordLoading(false);
+    if (result.error) return setPasswordError(result.error);
+    setPasswordResult(result.password ?? null);
+    setNewPassword("");
+  }
 
   async function saveDetails() {
     setLoading(true);
@@ -122,6 +145,34 @@ function UserRow({ user, departments }: { user: Profile; departments: Department
                 {loading ? "Enregistrement…" : "Enregistrer"}
               </button>
               {error && <span className="text-xs text-crit-600">{error}</span>}
+            </div>
+
+            <div className="mt-4 border-t border-dashed border-border pt-3">
+              <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-text-faint">
+                Mot de passe
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Nouveau mot de passe (vide = généré auto.)"
+                  className={`${input} w-64 max-w-full`}
+                />
+                <button
+                  onClick={handleResetPassword}
+                  disabled={passwordLoading}
+                  className="rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold hover:bg-surface-2 disabled:opacity-60"
+                >
+                  {passwordLoading ? "…" : "Réinitialiser le mot de passe"}
+                </button>
+              </div>
+              {passwordError && <p className="mt-1.5 text-xs text-crit-600">{passwordError}</p>}
+              {passwordResult && (
+                <p className="mt-1.5 rounded-lg bg-ok-100 px-2.5 py-1.5 text-xs text-ok-600">
+                  Nouveau mot de passe (affiché une seule fois — notez-le) :{" "}
+                  <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-[12.5px] text-text">{passwordResult}</code>
+                </p>
+              )}
             </div>
           </td>
         </tr>

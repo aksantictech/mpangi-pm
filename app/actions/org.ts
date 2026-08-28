@@ -390,3 +390,30 @@ export async function createUserAccount(formData: FormData): Promise<ActionResul
   revalidatePath("/admin");
   return { password };
 }
+
+/**
+ * Réinitialise le mot de passe d'un utilisateur existant. Laisser le champ
+ * vide génère un mot de passe aléatoire, retourné une seule fois (à
+ * communiquer à la personne).
+ */
+export async function updateUserPassword(profileId: string, formData: FormData): Promise<ActionResult> {
+  const guard = await requireAdmin();
+  if (!guard.ok) return { error: guard.error };
+
+  if (!hasServiceRoleKey()) {
+    return { error: "Réinitialisation indisponible : ajoutez SUPABASE_SERVICE_ROLE_KEY dans .env.local (voir README)." };
+  }
+
+  const admin = createAdminClient();
+  if (!admin) return { error: "Client d'administration Supabase indisponible." };
+
+  const providedPassword = String(formData.get("password") ?? "").trim();
+  if (providedPassword && providedPassword.length < 8) return { error: "Le mot de passe doit faire au moins 8 caractères." };
+
+  const password = providedPassword || generatePassword();
+
+  const { error } = await admin.auth.admin.updateUserById(profileId, { password });
+  if (error) return { error: friendlyErrorMessage(error.message) };
+
+  return { password };
+}
