@@ -493,3 +493,33 @@ export async function deleteAlertThreshold(departmentId: string): Promise<Action
   revalidatePath("/admin");
   return {};
 }
+
+/**
+ * Supprime définitivement le compte (auth.users — la ligne profiles est
+ * retirée en cascade). Contrairement à Archiver, cette action est
+ * irréversible : les marchés/paiements déjà créés par cette personne
+ * restent intacts (created_by devient orphelin, ce qui est voulu — on ne
+ * supprime jamais l'historique métier).
+ */
+export async function deleteUserAccount(profileId: string): Promise<ActionResult> {
+  const guard = await requireAdmin();
+  if (!guard.ok) return { error: guard.error };
+
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (user?.id === profileId) return { error: "Vous ne pouvez pas supprimer votre propre compte." };
+
+  if (!hasServiceRoleKey()) {
+    return { error: "Suppression indisponible : ajoutez SUPABASE_SERVICE_ROLE_KEY dans .env.local (voir README)." };
+  }
+  const admin = createAdminClient();
+  if (!admin) return { error: "Client d'administration Supabase indisponible." };
+
+  const { error } = await admin.auth.admin.deleteUser(profileId);
+  if (error) return { error: friendlyErrorMessage(error.message) };
+
+  revalidatePath("/admin");
+  return {};
+}

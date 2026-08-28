@@ -10,6 +10,7 @@ import {
   toggleUserArchived,
   updateUserPassword,
   updateUserPermissions,
+  deleteUserAccount,
 } from "@/app/actions/org";
 import { PERMISSION_KEYS } from "@/lib/permissions";
 import { formatDate } from "@/lib/format";
@@ -91,6 +92,21 @@ function UserRow({ user, departments }: { user: Profile; departments: Department
     router.refresh();
   }
 
+  async function handleDelete() {
+    if (
+      !confirm(
+        `Supprimer définitivement le compte de ${user.full_name} (${user.email}) ?\n\nCette action est irréversible : la personne ne pourra plus se connecter. Les marchés déjà créés restent conservés.`
+      )
+    )
+      return;
+    setLoading(true);
+    setError(null);
+    const result = await deleteUserAccount(user.id);
+    setLoading(false);
+    if (result.error) return setError(result.error);
+    router.refresh();
+  }
+
   return (
     <>
       <tr className={`border-t border-border ${user.active ? "" : "opacity-50"}`}>
@@ -121,7 +137,11 @@ function UserRow({ user, departments }: { user: Profile; departments: Department
             <button onClick={handleToggleArchived} disabled={loading} className="text-crit-600">
               {user.archived ? "Désarchiver" : "Archiver"}
             </button>
+            <button onClick={handleDelete} disabled={loading} className="text-crit-600">
+              Supprimer
+            </button>
           </div>
+          {error && !expanded && <div className="mt-1 text-xs text-crit-600">{error}</div>}
         </td>
       </tr>
       {expanded && (

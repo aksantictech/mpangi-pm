@@ -10,11 +10,12 @@ import { HexBackground } from "@/components/HexBackground";
 import { RealtimeRefresher } from "@/components/RealtimeRefresher";
 
 const NAV = [
-  { href: "/dashboard", label: "Tableau de bord", group: "Pilotage", icon: "dashboard" },
-  { href: "/contracts", label: "Marchés", group: "Pilotage", icon: "contracts" },
-  { href: "/notifications", label: "Notifications", group: "Organisation", icon: "bell" },
-  { href: "/responsibles", label: "Responsables & services", group: "Organisation", icon: "people" },
-  { href: "/admin", label: "Administration", group: "Organisation", icon: "admin" },
+  { href: "/dashboard", label: "Tableau de bord", group: "Pilotage", icon: "dashboard", roles: null },
+  { href: "/contracts", label: "Marchés", group: "Pilotage", icon: "contracts", roles: null },
+  { href: "/reports", label: "Rapport global", group: "Pilotage", icon: "report", roles: ["admin", "direction"] },
+  { href: "/notifications", label: "Notifications", group: "Organisation", icon: "bell", roles: null },
+  { href: "/responsibles", label: "Responsables & services", group: "Organisation", icon: "people", roles: null },
+  { href: "/admin", label: "Administration", group: "Organisation", icon: "admin", roles: ["admin"] },
 ] as const;
 
 type IconName = (typeof NAV)[number]["icon"];
@@ -77,6 +78,13 @@ function NavIcon({ name, className }: { name: IconName; className?: string }) {
           />
         </svg>
       );
+    case "report":
+      return (
+        <svg {...props}>
+          <path d="M4 2.5h9l3 3v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-14a1 1 0 0 1 1-1Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="M7 13v-2.5M10 13V8M13 13v-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      );
     default:
       return null;
   }
@@ -111,7 +119,8 @@ export function AppShell({
     };
   }, []);
 
-  const grouped = NAV.reduce<Record<string, (typeof NAV)[number][]>>((acc, item) => {
+  const visibleNav = NAV.filter((item) => !item.roles || (item.roles as readonly string[]).includes(userRole));
+  const grouped = visibleNav.reduce<Record<string, (typeof NAV)[number][]>>((acc, item) => {
     (acc[item.group] ??= []).push(item);
     return acc;
   }, {});
