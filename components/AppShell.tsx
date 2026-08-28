@@ -7,6 +7,7 @@ import { BrandMark } from "@/components/BrandMark";
 import { ProfileMenu } from "@/components/ProfileMenu";
 import { NotificationBell } from "@/components/NotificationBell";
 import { HexBackground } from "@/components/HexBackground";
+import { RealtimeRefresher } from "@/components/RealtimeRefresher";
 
 const NAV = [
   { href: "/dashboard", label: "Tableau de bord", group: "Pilotage", icon: "dashboard" },
@@ -119,6 +120,7 @@ export function AppShell({
 
   return (
     <div className="grid min-h-screen grid-cols-1 md:grid-cols-[240px_1fr]">
+      <RealtimeRefresher />
       {menuOpen && (
         <div
           className="fixed inset-0 z-30 bg-black/40 md:hidden"

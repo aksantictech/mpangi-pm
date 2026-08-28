@@ -444,3 +444,54 @@ export async function updateUserPermissions(profileId: string, permissions: Reco
   revalidatePath("/admin");
   return {};
 }
+
+// ============================================================================
+// Seuils d'alerte (alert_thresholds) — global (department_id null) ou par
+// service. Remplace l'édition directe dans Supabase.
+// ============================================================================
+export async function upsertAlertThreshold(departmentId: string | null, formData: FormData): Promise<ActionResult> {
+  const guard = await requireAdmin();
+  if (!guard.ok) return { error: guard.error };
+
+  const supabase = createClient();
+  const pre_alert_days = Number(formData.get("pre_alert_days") ?? 30);
+  const alert_days = Number(formData.get("alert_days") ?? 15);
+  const critical_days = Number(formData.get("critical_days") ?? 7);
+
+  if (![pre_alert_days, alert_days, critical_days].every((n) => Number.isInteger(n) && n > 0)) {
+    return { error: "Les seuils doivent être des nombres entiers positifs." };
+  }
+  if (!(critical_days < alert_days && alert_days < pre_alert_days)) {
+    return { error: "L'ordre doit être respecté : critique < alerte < pré-alerte (ex. 7 < 15 < 30)." };
+  }
+
+  // NULL n'est jamais égal à NULL pour une contrainte UNIQUE : upsert avec
+  // onConflict ne détecterait pas la ligne globale existante et en créerait
+  // une deuxième. On cherche/maj manuellement pour ce cas précis.
+  const existingQuery = supabase.from("alert_thresholds").select("id");
+  const { data: existing } = departmentId
+    ? await existingQuery.eq("department_id", departmentId).maybeSingle()
+    : await existingQuery.is("department_id", null).maybeSingle();
+
+  const { error } = existing
+    ? await supabase.from("alert_thresholds").update({ pre_alert_days, alert_days, critical_days }).eq("id", existing.id)
+    : await supabase.from("alert_thresholds").insert({ department_id: departmentId, pre_alert_days, alert_days, critical_days });
+  if (error) return { error: friendlyErrorMessage(error.message) };
+
+  revalidatePath("/admin");
+  revalidatePath("/dashboard");
+  revalidatePath("/contracts");
+  return {};
+}
+
+export async function deleteAlertThreshold(departmentId: string): Promise<ActionResult> {
+  const guard = await requireAdmin();
+  if (!guard.ok) return { error: guard.error };
+
+  const supabase = createClient();
+  const { error } = await supabase.from("alert_thresholds").delete().eq("department_id", departmentId);
+  if (error) return { error: friendlyErrorMessage(error.message) };
+
+  revalidatePath("/admin");
+  return {};
+}

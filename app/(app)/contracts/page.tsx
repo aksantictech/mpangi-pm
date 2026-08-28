@@ -74,7 +74,7 @@ export default async function ContractsPage({
           <ExportCsvButton contracts={rows} />
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] text-sm">
+          <table className="w-full min-w-[980px] text-sm">
             <thead>
               <tr className="bg-surface-2 text-left text-[10.5px] uppercase tracking-wide text-text-faint">
                 <th className="px-4 py-2.5">Code</th>
@@ -82,7 +82,8 @@ export default async function ContractsPage({
                 <th className="px-4 py-2.5">Responsable</th>
                 <th className="px-4 py-2.5">Statut</th>
                 <th className="px-4 py-2.5">Échéance</th>
-                <th className="px-4 py-2.5">Montant</th>
+                <th className="px-4 py-2.5">Montant total</th>
+                <th className="px-4 py-2.5">Montant payé</th>
                 <th className="px-4 py-2.5">Soumissionnaire retenu</th>
               </tr>
             </thead>
@@ -105,8 +106,9 @@ export default async function ContractsPage({
                     <td className="px-4 py-2.5">
                       <DelayChip bucket={c.delay_bucket} daysRemaining={c.days_remaining} daysLate={c.days_late} />
                     </td>
+                    <td className="num px-4 py-2.5">{formatAmount(c.amount_total, c.currency)}</td>
                     <td className="px-4 py-2.5">
-                      <div className="num">{formatAmount(c.amount_total, c.currency)}</div>
+                      <div className="num">{formatAmount(c.amount_paid, c.currency)}</div>
                       <div className="num text-[11px] text-text-faint">solde {formatAmount(c.balance, c.currency)}</div>
                     </td>
                     <td className="px-4 py-2.5">{winner?.company_name ?? "—"}</td>
@@ -115,7 +117,7 @@ export default async function ContractsPage({
               })}
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-text-faint">
+                  <td colSpan={8} className="px-4 py-8 text-center text-text-faint">
                     Aucun marché ne correspond à ces critères.
                   </td>
                 </tr>

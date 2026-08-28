@@ -5,9 +5,18 @@ import Link from "next/link";
 import { CreateUserForm } from "@/components/CreateUserForm";
 import { UsersManager } from "@/components/UsersManager";
 import { ContractTypesManager } from "@/components/ContractTypesManager";
+import { PermissionsMatrix } from "@/components/PermissionsMatrix";
+import { AlertThresholdsManager } from "@/components/AlertThresholdsManager";
 import { BackupExportButton } from "@/components/BackupExportButton";
 import { formatDate } from "@/lib/format";
 import type { ContractType, Department, Profile } from "@/types/database";
+
+interface ThresholdRow {
+  department_id: string | null;
+  pre_alert_days: number;
+  alert_days: number;
+  critical_days: number;
+}
 
 export type AuditRow = {
   id: string;
@@ -68,20 +77,23 @@ export function AdminTabs({
   contractTypes,
   auditLogs,
   serviceRoleConfigured,
+  thresholds,
 }: {
   profiles: Profile[];
   departments: Department[];
   contractTypes: ContractType[];
   auditLogs: AuditRow[];
   serviceRoleConfigured: boolean;
+  thresholds: ThresholdRow[];
 }) {
-  const [tab, setTab] = useState<"users" | "types" | "roles" | "audit" | "backups">("users");
+  const [tab, setTab] = useState<"users" | "types" | "roles" | "thresholds" | "audit" | "backups">("users");
   const [auditFilter, setAuditFilter] = useState("");
 
   const TABS: { key: typeof tab; label: string }[] = [
     { key: "users", label: "Utilisateurs" },
     { key: "types", label: "Types de marché" },
     { key: "roles", label: "Rôles & permissions" },
+    { key: "thresholds", label: "Seuils d'alerte" },
     { key: "audit", label: "Journal d'audit" },
     { key: "backups", label: "Sauvegardes" },
   ];
@@ -136,13 +148,18 @@ export function AdminTabs({
             </div>
           ))}
           <div className="rounded-md border border-border bg-brand-50 p-4 text-xs text-text-muted sm:col-span-2">
-            Les 4 rôles ci-dessus portent les droits d'accès réels (contrôlés côté base de données). Pour distinguer
-            des "types d'utilisateurs" plus fins (ex. "Chef de projet Nord", "Auditeur externe") sans toucher aux
-            droits, utilisez le <strong>libellé de rôle personnalisé</strong> dans l'onglet Utilisateurs → Voir /
-            Modifier.
+            Les 4 rôles ci-dessus portent les droits d'accès de base. Le tableau ci-dessous permet d'accorder des
+            capacités précises en plus, sans changer le rôle ; pour distinguer des "types d'utilisateurs" à l'affichage
+            (ex. "Chef de projet Nord"), utilisez le <strong>libellé de rôle personnalisé</strong> dans l'onglet
+            Utilisateurs → Voir / Modifier.
+          </div>
+          <div className="sm:col-span-2">
+            <PermissionsMatrix profiles={profiles} />
           </div>
         </div>
       )}
+
+      {tab === "thresholds" && <AlertThresholdsManager departments={departments} thresholds={thresholds} />}
 
       {tab === "audit" && (
         <div className="overflow-hidden rounded-md border border-border bg-surface shadow-card">
