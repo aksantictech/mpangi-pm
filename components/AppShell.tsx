@@ -9,12 +9,77 @@ import { NotificationBell } from "@/components/NotificationBell";
 import { HexBackground } from "@/components/HexBackground";
 
 const NAV = [
-  { href: "/dashboard", label: "Tableau de bord", group: "Pilotage" },
-  { href: "/contracts", label: "Marchés", group: "Pilotage" },
-  { href: "/notifications", label: "Notifications", group: "Organisation" },
-  { href: "/responsibles", label: "Responsables & services", group: "Organisation" },
-  { href: "/admin", label: "Administration", group: "Organisation" },
+  { href: "/dashboard", label: "Tableau de bord", group: "Pilotage", icon: "dashboard" },
+  { href: "/contracts", label: "Marchés", group: "Pilotage", icon: "contracts" },
+  { href: "/notifications", label: "Notifications", group: "Organisation", icon: "bell" },
+  { href: "/responsibles", label: "Responsables & services", group: "Organisation", icon: "people" },
+  { href: "/admin", label: "Administration", group: "Organisation", icon: "admin" },
+] as const;
+
+type IconName = (typeof NAV)[number]["icon"];
+
+// 4 raccourcis les plus utilisés + "Plus" (ouvre le menu complet) — le
+// nombre de mots suffit pour une barre mobile lisible sans surcharge.
+const MOBILE_TABS = [
+  { href: "/dashboard", label: "Accueil", icon: "dashboard" as const },
+  { href: "/contracts", label: "Marchés", icon: "contracts" as const },
+  { href: "/notifications", label: "Alertes", icon: "bell" as const },
+  { href: "/responsibles", label: "Équipe", icon: "people" as const },
 ];
+
+function NavIcon({ name, className }: { name: IconName; className?: string }) {
+  const props = { width: 20, height: 20, viewBox: "0 0 20 20", fill: "none", className };
+  switch (name) {
+    case "dashboard":
+      return (
+        <svg {...props}>
+          <rect x="2.5" y="10.5" width="4" height="7" rx="1" fill="currentColor" />
+          <rect x="8" y="6" width="4" height="11.5" rx="1" fill="currentColor" />
+          <rect x="13.5" y="2.5" width="4" height="15" rx="1" fill="currentColor" />
+        </svg>
+      );
+    case "contracts":
+      return (
+        <svg {...props}>
+          <rect x="3" y="2.5" width="14" height="15" rx="1.5" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M6.5 7h7M6.5 10.5h7M6.5 14h4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      );
+    case "bell":
+      return (
+        <svg {...props}>
+          <path
+            d="M10 2.5c-2.3 0-4 1.9-4 4.2v2.2c0 .8-.3 1.5-.7 2.1l-1 1.2c-.5.6-.1 1.6.6 1.6h10.2c.7 0 1.1-1 .6-1.6l-1-1.2c-.4-.6-.7-1.3-.7-2.1V6.7c0-2.3-1.7-4.2-4-4.2Z"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+          <path d="M8 15.8a2 2 0 0 0 4 0" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      );
+    case "people":
+      return (
+        <svg {...props}>
+          <circle cx="10" cy="6.5" r="3.2" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M3.2 17.5c0-3.5 3-5.7 6.8-5.7s6.8 2.2 6.8 5.7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      );
+    case "admin":
+      return (
+        <svg {...props}>
+          <circle cx="10" cy="10" r="2.4" stroke="currentColor" strokeWidth="1.5" />
+          <path
+            d="M10 2.3v2M10 15.7v2M17.7 10h-2M4.3 10h-2M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4M15.3 15.3l-1.4-1.4M6.1 6.1 4.7 4.7"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+    default:
+      return null;
+  }
+}
 
 export function AppShell({
   children,
@@ -45,7 +110,7 @@ export function AppShell({
     };
   }, []);
 
-  const grouped = NAV.reduce<Record<string, typeof NAV>>((acc, item) => {
+  const grouped = NAV.reduce<Record<string, (typeof NAV)[number][]>>((acc, item) => {
     (acc[item.group] ??= []).push(item);
     return acc;
   }, {});
@@ -89,12 +154,13 @@ export function AppShell({
                     key={item.href}
                     href={item.href}
                     onClick={() => setMenuOpen(false)}
-                    className={`block rounded-lg px-2.5 py-2 text-[13.6px] font-medium ${
+                    className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13.6px] font-medium ${
                       active
                         ? "bg-brand-solid font-semibold text-white shadow-sm"
                         : "text-[#B7C2EA] hover:bg-sidebar-2 hover:text-white"
                     }`}
                   >
+                    <NavIcon name={item.icon} className="flex-none opacity-90" />
                     {item.label}
                   </Link>
                 );
@@ -108,13 +174,10 @@ export function AppShell({
 
       <div className="relative flex min-w-0 flex-col">
         <header className="sticky top-0 z-10 flex items-center gap-3.5 border-b border-border bg-surface px-4 py-3 md:px-6">
-          <button
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface-2 md:hidden"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Ouvrir le menu"
-          >
-            ☰
-          </button>
+          <div className="flex items-center gap-2 md:hidden">
+            <BrandMark logoUrl={logoUrl} size={28} />
+            <span className="font-display text-[15px] font-semibold">Mpangi·PM</span>
+          </div>
 
           <div className="ml-auto flex items-center gap-3">
             <div
@@ -137,8 +200,40 @@ export function AppShell({
 
         <div className="relative flex-1 overflow-hidden">
           <HexBackground variant="subtle" />
-          <main className="relative px-4 py-5 md:px-6">{children}</main>
+          <main className="relative px-4 py-5 pb-24 md:px-6 md:pb-5">{children}</main>
         </div>
+
+        <nav
+          className="fixed inset-x-0 bottom-0 z-30 flex items-stretch border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
+          aria-label="Navigation principale"
+        >
+          {MOBILE_TABS.map((item) => {
+            const active = pathname?.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[10.5px] font-medium ${
+                  active ? "text-brand-600" : "text-text-faint"
+                }`}
+              >
+                <NavIcon name={item.icon} className={active ? "text-brand-600" : "text-text-faint"} />
+                {item.label}
+              </Link>
+            );
+          })}
+          <button
+            onClick={() => setMenuOpen(true)}
+            className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[10.5px] font-medium text-text-faint"
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <circle cx="4.5" cy="10" r="1.6" fill="currentColor" />
+              <circle cx="10" cy="10" r="1.6" fill="currentColor" />
+              <circle cx="15.5" cy="10" r="1.6" fill="currentColor" />
+            </svg>
+            Plus
+          </button>
+        </nav>
       </div>
     </div>
   );

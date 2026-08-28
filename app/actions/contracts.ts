@@ -8,6 +8,7 @@ import type { ContractCurrency, ContractStatus } from "@/types/database";
 export interface ActionResult {
   error?: string;
   id?: string;
+  password?: string;
 }
 
 export async function createContract(formData: FormData): Promise<ActionResult> {

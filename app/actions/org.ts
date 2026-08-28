@@ -332,14 +332,27 @@ export async function toggleUserArchived(profileId: string, archived: boolean): 
   return {};
 }
 
-export async function inviteUser(formData: FormData): Promise<ActionResult> {
+function generatePassword(): string {
+  const chars = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+  let out = "";
+  for (let i = 0; i < 12; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  return out;
+}
+
+/**
+ * Crée directement le compte (e-mail + mot de passe déjà confirmé) — aucun
+ * e-mail d'invitation n'est envoyé. L'administrateur communique lui-même
+ * l'identifiant et le mot de passe (généré si laissé vide, retourné une
+ * seule fois dans la réponse) à la personne concernée.
+ */
+export async function createUserAccount(formData: FormData): Promise<ActionResult> {
   const guard = await requireAdmin();
   if (!guard.ok) return { error: guard.error };
 
   if (!hasServiceRoleKey()) {
     return {
       error:
-        "Invitation par e-mail non configurée : ajoutez SUPABASE_SERVICE_ROLE_KEY dans .env.local (voir README) pour l'activer. En attendant, créez le compte manuellement dans Supabase Auth puis attribuez-lui un rôle ici.",
+        "Création directe non disponible : ajoutez SUPABASE_SERVICE_ROLE_KEY dans .env.local (voir README). En attendant, la personne peut créer son propre accès depuis /login puis vous lui attribuez un rôle ici.",
     };
   }
 
@@ -353,10 +366,17 @@ export async function inviteUser(formData: FormData): Promise<ActionResult> {
   const role = String(formData.get("role") ?? "consultation");
   const phone = String(formData.get("phone") ?? "") || null;
   const department_id = String(formData.get("department_id") ?? "") || null;
+  const providedPassword = String(formData.get("password") ?? "").trim();
   if (!email) return { error: "L'e-mail est obligatoire." };
+  if (providedPassword && providedPassword.length < 8) return { error: "Le mot de passe doit faire au moins 8 caractères." };
 
-  const { data, error } = await admin.auth.admin.inviteUserByEmail(email, {
-    data: { full_name },
+  const password = providedPassword || generatePassword();
+
+  const { data, error } = await admin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    user_metadata: { full_name },
   });
   if (error) return { error: friendlyErrorMessage(error.message) };
 
@@ -368,5 +388,5 @@ export async function inviteUser(formData: FormData): Promise<ActionResult> {
   }
 
   revalidatePath("/admin");
-  return {};
+  return { password };
 }

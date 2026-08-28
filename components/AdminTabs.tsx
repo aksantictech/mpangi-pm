@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { InviteUserForm } from "@/components/InviteUserForm";
+import { CreateUserForm } from "@/components/CreateUserForm";
 import { UsersManager } from "@/components/UsersManager";
 import { ContractTypesManager } from "@/components/ContractTypesManager";
 import { BackupExportButton } from "@/components/BackupExportButton";
@@ -111,8 +111,8 @@ export function AdminTabs({
       {tab === "users" && (
         <div className="flex flex-col gap-3">
           <div className="rounded-md border border-border bg-surface p-4 shadow-card">
-            <h3 className="mb-2.5 text-[13px] font-semibold">Inviter un utilisateur</h3>
-            <InviteUserForm serviceRoleConfigured={serviceRoleConfigured} departments={departments} />
+            <h3 className="mb-2.5 text-[13px] font-semibold">Créer un utilisateur</h3>
+            <CreateUserForm serviceRoleConfigured={serviceRoleConfigured} departments={departments} />
           </div>
           <UsersManager users={profiles} departments={departments} />
         </div>

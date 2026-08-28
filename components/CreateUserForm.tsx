@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { inviteUser } from "@/app/actions/org";
+import { createUserAccount } from "@/app/actions/org";
 import type { Department } from "@/types/database";
 
 const ROLE_OPTIONS = [
@@ -12,7 +12,7 @@ const ROLE_OPTIONS = [
   { value: "admin", label: "Administrateur" },
 ];
 
-export function InviteUserForm({
+export function CreateUserForm({
   serviceRoleConfigured,
   departments,
 }: {
@@ -22,19 +22,21 @@ export function InviteUserForm({
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [error, setError] = useState<string | null>(null);
-  const [info, setInfo] = useState<string | null>(null);
+  const [created, setCreated] = useState<{ email: string; password: string } | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
-    setInfo(null);
+    setCreated(null);
     setLoading(true);
-    const result = await inviteUser(new FormData(e.currentTarget));
+    const formData = new FormData(e.currentTarget);
+    const email = String(formData.get("email"));
+    const result = await createUserAccount(formData);
     setLoading(false);
     if (result.error) return setError(result.error);
     formRef.current?.reset();
-    setInfo("Invitation envoyée par e-mail.");
+    if (result.password) setCreated({ email, password: result.password });
     router.refresh();
   }
 
@@ -44,8 +46,8 @@ export function InviteUserForm({
     <form ref={formRef} onSubmit={handleSubmit} className="flex flex-col gap-2.5">
       {!serviceRoleConfigured && (
         <p className="rounded-lg bg-warn-100 px-3 py-2 text-xs text-warn-600">
-          Invitation par e-mail désactivée : `SUPABASE_SERVICE_ROLE_KEY` n'est pas configurée (voir README). Créez le
-          compte manuellement dans Supabase Auth, puis attribuez-lui un rôle ci-dessous.
+          Création directe désactivée : `SUPABASE_SERVICE_ROLE_KEY` n'est pas configurée (voir README). La personne
+          peut en attendant créer son propre accès depuis `/login`, puis attribuez-lui un rôle ci-dessous.
         </p>
       )}
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -68,16 +70,27 @@ export function InviteUserForm({
             </option>
           ))}
         </select>
+        <input name="password" type="text" placeholder="Mot de passe (vide = généré auto.)" className={`${input} sm:col-span-2 lg:col-span-1`} />
       </div>
       <button
         type="submit"
         disabled={loading}
         className="self-start rounded-lg bg-brand-solid px-3.5 py-1.5 text-sm font-semibold text-white hover:bg-brand-solid-hover disabled:opacity-60"
       >
-        {loading ? "Envoi…" : "+ Inviter l'utilisateur"}
+        {loading ? "Création…" : "+ Créer le compte"}
       </button>
       {error && <p className="text-xs text-crit-600">{error}</p>}
-      {info && <p className="text-xs text-ok-600">{info}</p>}
+      {created && (
+        <div className="rounded-lg bg-ok-100 px-3 py-2.5 text-xs text-ok-600">
+          Compte créé pour <strong>{created.email}</strong>. Mot de passe à communiquer :{" "}
+          <code className="rounded bg-surface px-1.5 py-0.5 font-mono text-[13px] text-text">{created.password}</code>
+          <br />
+          <span className="text-text-muted">
+            Il n'est affiché qu'une seule fois — notez-le maintenant. La personne pourra le changer depuis Mon profil
+            → Mot de passe.
+          </span>
+        </div>
+      )}
     </form>
   );
 }

@@ -31,7 +31,7 @@ const HEXES_VIVID: Hex[] = [
   { top: "92%", left: "92%", size: 46, fill: "var(--brand-600)", opacity: 0.12 },
 ];
 
-const HEXES_SUBTLE: Hex[] = HEXES_VIVID.map((h) => ({ ...h, opacity: h.opacity * 0.45 }));
+const HEXES_SUBTLE: Hex[] = HEXES_VIVID.map((h) => ({ ...h, opacity: h.opacity * 0.35 }));
 
 function HexShape({ h }: { h: Hex }) {
   return (
@@ -56,13 +56,20 @@ export function HexBackground({ variant = "vivid" }: { variant?: "vivid" | "subt
   const hexes = variant === "vivid" ? HEXES_VIVID : HEXES_SUBTLE;
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-      <div
-        className="absolute left-1/2 top-1/2 h-[70%] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full"
-        style={{
-          background: "radial-gradient(circle, var(--brand-50) 0%, transparent 70%)",
-          opacity: variant === "vivid" ? 0.9 : 0.5,
-        }}
-      />
+      {variant === "vivid" ? (
+        <div
+          className="absolute left-1/2 top-1/2 h-[70%] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full"
+          style={{ background: "radial-gradient(circle, var(--brand-50) 0%, transparent 70%)", opacity: 0.9 }}
+        />
+      ) : (
+        // Ancré en haut, taille fixe : reste discret quelle que soit la
+        // longueur de la page (au lieu de se centrer sur tout le contenu
+        // défilable, ce qui le faisait parfois réapparaître au milieu du texte).
+        <div
+          className="absolute left-1/2 top-0 h-[420px] w-[600px] max-w-[140%] -translate-x-1/2 -translate-y-1/3 rounded-full"
+          style={{ background: "radial-gradient(circle, var(--brand-50) 0%, transparent 70%)", opacity: 0.35 }}
+        />
+      )}
       {hexes.map((h, i) => (
         <HexShape key={i} h={h} />
       ))}
