@@ -163,40 +163,13 @@ export async function sendReminder(contractId: string): Promise<ActionResult> {
   } = await supabase.auth.getUser();
   if (!user) return { error: "Session expirée, reconnectez-vous." };
 
-  const { data: contract } = await supabase
-    .from("v_contracts_delay")
-    .select("code, title, department_id, days_late, days_remaining, delay_bucket, responsibles:primary_responsible_id(profile_id)")
-    .eq("id", contractId)
-    .maybeSingle();
-  if (!contract) return { error: "Marché introuvable." };
-
-  const late = contract.delay_bucket === "en_retard";
-  const message = late
-    ? `Rappel : le marché ${contract.code} est en retard de ${contract.days_late} jour(s) — ${contract.title}`
-    : `Rappel : le marché ${contract.code} approche de son échéance (${contract.days_remaining} j) — ${contract.title}`;
-
-  const recipients = new Set<string>();
-  const responsibleRow = contract.responsibles as unknown as { profile_id: string | null } | { profile_id: string | null }[] | null;
-  const responsibleProfileId = Array.isArray(responsibleRow) ? responsibleRow[0]?.profile_id : responsibleRow?.profile_id;
-  if (responsibleProfileId) recipients.add(responsibleProfileId);
-
-  const { data: directionProfiles } = await supabase
-    .from("profiles")
-    .select("id")
-    .eq("role", "direction")
-    .or(`department_id.eq.${contract.department_id},department_id.is.null`);
-  for (const p of directionProfiles ?? []) recipients.add(p.id);
-
-  if (recipients.size === 0) return { error: "Aucun destinataire trouvé (responsable sans compte utilisateur)." };
-
-  const { error } = await supabase
-    .from("notifications")
-    .insert(Array.from(recipients).map((user_id) => ({ user_id, contract_id: contractId, message })));
+  // Passe par une fonction SECURITY DEFINER (send_manual_reminder, migration
+  // 0010) : ni `notifications` ni `audit_logs` n'ont de policy INSERT pour un
+  // utilisateur standard (seules des fonctions système y écrivent), donc
+  // insérer directement depuis ici échouait pour tout le monde, pas
+  // seulement un rôle en particulier.
+  const { error } = await supabase.rpc("send_manual_reminder", { p_contract_id: contractId });
   if (error) return { error: friendlyErrorMessage(error.message) };
-
-  await supabase
-    .from("audit_logs")
-    .insert({ contract_id: contractId, user_id: user.id, action: "rappel_envoye", details: { destinataires: recipients.size } });
 
   revalidatePath(`/contracts/${contractId}`);
   return {};

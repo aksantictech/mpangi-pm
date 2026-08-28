@@ -13,11 +13,16 @@ export function ReminderButton({ contractId }: { contractId: string }) {
   async function handleClick() {
     setLoading(true);
     setError(null);
-    const result = await sendReminder(contractId);
-    setLoading(false);
-    if (result.error) return setError(result.error);
-    setSent(true);
-    router.refresh();
+    try {
+      const result = await sendReminder(contractId);
+      if (result?.error) return setError(result.error);
+      setSent(true);
+      router.refresh();
+    } catch {
+      setError("Une erreur inattendue est survenue. Rechargez la page et réessayez.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
