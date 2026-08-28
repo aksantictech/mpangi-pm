@@ -138,6 +138,9 @@ export async function createProvider(formData: FormData): Promise<ActionResult> 
   const name = String(formData.get("name") ?? "").trim();
   if (!name) return { error: "Le nom du fournisseur est obligatoire." };
 
+  const ratingRaw = String(formData.get("rating") ?? "").trim();
+  const rating = ratingRaw ? Math.min(5, Math.max(1, Number(ratingRaw))) : null;
+
   const { data, error } = await supabase
     .from("providers")
     .insert({
@@ -148,6 +151,7 @@ export async function createProvider(formData: FormData): Promise<ActionResult> 
       address: String(formData.get("address") ?? "") || null,
       notes: String(formData.get("notes") ?? "") || null,
       logo_url: String(formData.get("logo_url") ?? "") || null,
+      rating,
     })
     .select("id")
     .single();
@@ -164,6 +168,8 @@ export async function updateProvider(id: string, formData: FormData): Promise<Ac
   if (!name) return { error: "Le nom du fournisseur est obligatoire." };
 
   const logoUrl = String(formData.get("logo_url") ?? "");
+  const ratingRaw = String(formData.get("rating") ?? "").trim();
+  const rating = ratingRaw ? Math.min(5, Math.max(1, Number(ratingRaw))) : null;
 
   const { error } = await supabase
     .from("providers")
@@ -174,6 +180,7 @@ export async function updateProvider(id: string, formData: FormData): Promise<Ac
       phone: String(formData.get("phone") ?? "") || null,
       address: String(formData.get("address") ?? "") || null,
       notes: String(formData.get("notes") ?? "") || null,
+      rating,
       ...(logoUrl ? { logo_url: logoUrl } : {}),
     })
     .eq("id", id);

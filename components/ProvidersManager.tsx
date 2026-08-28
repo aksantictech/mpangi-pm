@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { createProvider, updateProvider, toggleProviderActive, deleteProvider } from "@/app/actions/org";
+import { StarRating } from "@/components/StarRating";
 import type { Provider } from "@/types/database";
 
 async function uploadLogo(providerId: string, file: File): Promise<string | null> {
@@ -33,6 +34,7 @@ function AddProviderForm() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [rating, setRating] = useState<number | null>(null);
   const input = "rounded-lg border border-border-strong bg-surface px-2.5 py-1.5 text-sm outline-none focus:border-brand-600";
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -56,12 +58,14 @@ function AddProviderForm() {
         logoForm.set("phone", String(formData.get("phone") ?? ""));
         logoForm.set("address", String(formData.get("address") ?? ""));
         logoForm.set("notes", String(formData.get("notes") ?? ""));
+        logoForm.set("rating", String(formData.get("rating") ?? ""));
         logoForm.set("logo_url", url);
         await updateProvider(result.id, logoForm);
       }
     }
     setLoading(false);
     formRef.current?.reset();
+    setRating(null);
     router.refresh();
   }
 
@@ -72,6 +76,11 @@ function AddProviderForm() {
       <input name="email" type="email" placeholder="E-mail" className={input} />
       <input name="phone" placeholder="Téléphone" className={input} />
       <input name="address" placeholder="Adresse" className={input} />
+      <input type="hidden" name="rating" value={rating ?? ""} />
+      <div className="flex items-center gap-2 text-xs text-text-muted">
+        Note
+        <StarRating value={rating} onChange={setRating} />
+      </div>
       <label className="flex items-center gap-2 text-xs text-text-muted">
         Logo
         <input ref={fileRef} type="file" accept="image/*" className="text-xs" />
@@ -101,6 +110,7 @@ function ProviderRow({ p }: { p: Provider }) {
     phone: p.phone ?? "",
     address: p.address ?? "",
   });
+  const [rating, setRating] = useState<number | null>(p.rating ?? null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const input = "rounded-lg border border-border-strong bg-surface px-2 py-1 text-xs outline-none focus:border-brand-600";
@@ -113,6 +123,7 @@ function ProviderRow({ p }: { p: Provider }) {
     if (file) logoUrl = (await uploadLogo(p.id, file)) ?? "";
     const fd = new FormData();
     Object.entries(form).forEach(([k, v]) => fd.set(k, v));
+    fd.set("rating", rating != null ? String(rating) : "");
     if (logoUrl) fd.set("logo_url", logoUrl);
     const result = await updateProvider(p.id, fd);
     setLoading(false);
@@ -154,6 +165,9 @@ function ProviderRow({ p }: { p: Provider }) {
           </div>
         </td>
         <td className="px-4 py-2.5">
+          <StarRating value={rating} onChange={setRating} />
+        </td>
+        <td className="px-4 py-2.5">
           <div className="flex gap-2">
             <button onClick={save} disabled={loading} className="text-xs font-semibold text-ok-600">
               Enregistrer
@@ -178,6 +192,9 @@ function ProviderRow({ p }: { p: Provider }) {
       </td>
       <td className="px-4 py-2.5 text-text-muted">{p.responsible_name ?? "—"}</td>
       <td className="px-4 py-2.5 text-text-muted">{[p.phone, p.email].filter(Boolean).join(" · ") || "—"}</td>
+      <td className="px-4 py-2.5">
+        <StarRating value={p.rating ?? null} />
+      </td>
       <td className="px-4 py-2.5">
         <div className="flex items-center gap-3 text-xs font-semibold">
           <button onClick={() => setEditing(true)} className="text-brand-600">
@@ -209,6 +226,7 @@ export function ProvidersManager({ providers }: { providers: Provider[] }) {
               <th className="px-4 py-2.5">Fournisseur</th>
               <th className="px-4 py-2.5">Responsable</th>
               <th className="px-4 py-2.5">Contact</th>
+              <th className="px-4 py-2.5">Note</th>
               <th className="px-4 py-2.5">Actions</th>
             </tr>
           </thead>
@@ -218,7 +236,7 @@ export function ProvidersManager({ providers }: { providers: Provider[] }) {
             ))}
             {providers.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-4 py-8 text-center text-text-faint">
+                <td colSpan={5} className="px-4 py-8 text-center text-text-faint">
                   Aucun fournisseur enregistré pour le moment.
                 </td>
               </tr>

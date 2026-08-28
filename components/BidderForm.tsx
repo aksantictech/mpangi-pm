@@ -70,6 +70,7 @@ export function BidderForm({ contractId, providers = [] }: { contractId: string;
           {providers.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
+              {p.rating ? ` — ${"★".repeat(p.rating)}${"☆".repeat(5 - p.rating)}` : ""}
             </option>
           ))}
         </select>

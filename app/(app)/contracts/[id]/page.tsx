@@ -9,24 +9,11 @@ import { SetWinnerButton } from "@/components/SetWinnerButton";
 import { PrintButton } from "@/components/PrintButton";
 import { ReminderButton } from "@/components/ReminderButton";
 import { CommentsSection } from "@/components/CommentsSection";
+import { ContractTimeline } from "@/components/ContractTimeline";
 import { formatAmount, formatDate } from "@/lib/format";
 import type { AuditLog, Bidder, ContractComment, ContractWithDelay, Payment, Provider } from "@/types/database";
 
 export const dynamic = "force-dynamic";
-
-const ACTION_LABELS: Record<string, string> = {
-  marche_cree: "Marché créé",
-  changement_statut: "Changement de statut",
-  changement_responsable: "Changement de responsable",
-  modification_dates_montants: "Modification des dates ou montants",
-  modification_intitule_categorie: "Intitulé ou catégorie modifié(e)",
-  modification_observations: "Observations modifiées",
-  paiement_enregistre: "Paiement enregistré",
-  soumissionnaire_ajoute: "Soumissionnaire ajouté",
-  gagnant_designe: "Gagnant désigné",
-  rappel_envoye: "Rappel envoyé au responsable",
-  commentaire_ajoute: "Commentaire ajouté",
-};
 
 export default async function ContractDetailPage({ params }: { params: { id: string } }) {
   const supabase = createClient();
@@ -183,23 +170,14 @@ export default async function ContractDetailPage({ params }: { params: { id: str
         comments={(comments ?? []) as (ContractComment & { profiles: { full_name: string } | null })[]}
       />
 
-      <div className="rounded-md border border-border bg-surface shadow-card">
-        <div className="border-b border-border px-4 py-3">
-          <h3 className="text-[14.5px] font-semibold">Historique</h3>
-        </div>
-        <div className="flex flex-col gap-3 p-4">
-          {(logs as AuditLog[] | null)?.map((log) => (
-            <div key={log.id} className="flex gap-3">
-              <div className="mt-1 h-2 w-2 flex-none rounded-full bg-brand-600" />
-              <div>
-                <div className="text-[12.5px] font-semibold">{ACTION_LABELS[log.action] ?? log.action}</div>
-                <div className="text-[11.5px] text-text-faint">{formatDate(log.created_at)}</div>
-              </div>
-            </div>
-          ))}
-          {(!logs || logs.length === 0) && <p className="text-sm text-text-faint">Aucune action enregistrée.</p>}
-        </div>
-      </div>
+      <ContractTimeline
+        launchDate={c.launch_date}
+        submissionDate={c.submission_date}
+        signatureDate={c.signature_date}
+        dueDate={c.due_date}
+        currency={c.currency}
+        logs={(logs as AuditLog[] | null) ?? []}
+      />
     </div>
   );
 }

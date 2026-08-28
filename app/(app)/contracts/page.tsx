@@ -5,7 +5,7 @@ import { DelayChip } from "@/components/DelayChip";
 import { ContractFilters } from "@/components/ContractFilters";
 import { ExportCsvButton } from "@/components/ExportCsvButton";
 import { formatAmount } from "@/lib/format";
-import type { ContractStatus, ContractWithDelay, Department, Responsible } from "@/types/database";
+import type { ContractStatus, ContractWithDelay, Department, Provider, Responsible } from "@/types/database";
 
 export const dynamic = "force-dynamic";
 
@@ -23,18 +23,21 @@ export default async function ContractsPage({
 }) {
   const supabase = createClient();
 
-  const [{ data: contracts }, { data: departments }, { data: responsibles }] = await Promise.all([
+  const [{ data: contracts }, { data: departments }, { data: responsibles }, { data: providers }] = await Promise.all([
     supabase
       .from("v_contracts_delay")
       .select(
-        "*, departments:department_id(id, name), responsibles:primary_responsible_id(id, full_name), bidders(company_name, is_winner)"
+        "*, departments:department_id(id, name), responsibles:primary_responsible_id(id, full_name), bidders(company_name, is_winner, provider_id)"
       )
       .order("due_date", { ascending: true }),
     supabase.from("departments").select("*").order("name"),
     supabase.from("responsibles").select("*").order("full_name"),
+    supabase.from("providers").select("*").order("name"),
   ]);
 
-  let rows = (contracts ?? []) as (ContractWithDelay & { bidders: { company_name: string; is_winner: boolean }[] })[];
+  let rows = (contracts ?? []) as (ContractWithDelay & {
+    bidders: { company_name: string; is_winner: boolean; provider_id: string | null }[];
+  })[];
 
   if (searchParams.q) {
     const q = searchParams.q.toLowerCase();
@@ -51,6 +54,17 @@ export default async function ContractsPage({
   }
   if (searchParams.filter && THRESHOLD_FILTERS[searchParams.filter]) {
     rows = rows.filter(THRESHOLD_FILTERS[searchParams.filter]);
+  }
+  if (searchParams.provider) {
+    rows = rows.filter((c) => c.bidders?.some((b) => b.provider_id === searchParams.provider));
+  }
+  if (searchParams.amount_min) {
+    const min = Number(searchParams.amount_min);
+    if (!Number.isNaN(min)) rows = rows.filter((c) => c.amount_total >= min);
+  }
+  if (searchParams.amount_max) {
+    const max = Number(searchParams.amount_max);
+    if (!Number.isNaN(max)) rows = rows.filter((c) => c.amount_total <= max);
   }
 
   return (
@@ -69,7 +83,11 @@ export default async function ContractsPage({
       </div>
 
       <div className="overflow-hidden rounded-md border border-border bg-surface shadow-card">
-        <ContractFilters departments={(departments ?? []) as Department[]} responsibles={(responsibles ?? []) as Responsible[]} />
+        <ContractFilters
+          departments={(departments ?? []) as Department[]}
+          responsibles={(responsibles ?? []) as Responsible[]}
+          providers={(providers ?? []) as Provider[]}
+        />
         <div className="flex items-center px-3.5 pt-3.5">
           <ExportCsvButton contracts={rows} />
         </div>

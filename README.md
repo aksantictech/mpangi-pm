@@ -24,6 +24,11 @@ remplacer par de vraies captures de l'application avant diffusion.
    - `supabase/migrations/0003_profile_and_storage.sql` (photo de profil, bucket `avatars`)
    - `supabase/migrations/0004_types_providers_admin.sql` (types de marché, fournisseurs,
      actif/archivé, prénom/nom, e-mail sur profils, bucket `providers`)
+   - `supabase/migrations/0005_*.sql` à `0010_*.sql` (permissions par utilisateur, seuils
+     d'alerte configurables, commentaires, rappels, journal d'audit enrichi, correctifs RLS)
+   - **`supabase/migrations/0011_security_hardening.sql`** (indispensable avant mise en ligne :
+     ferme 3 fonctions RPC qui étaient appelables sans authentification — voir section
+     Sécurité ci-dessous)
    - optionnel : `supabase/seed.sql` (jeu de données de démonstration)
 3. Dans **Project Settings → API**, récupérez `Project URL` et `anon public key`.
 4. Activez **pg_cron** (Database → Extensions) puis planifiez le moteur d'alertes quotidien :

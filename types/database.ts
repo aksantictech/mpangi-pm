@@ -74,6 +74,7 @@ export interface Provider {
   address: string | null;
   notes: string | null;
   logo_url: string | null;
+  rating: number | null;
   active: boolean;
   created_at: string;
 }
