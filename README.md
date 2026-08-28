@@ -5,6 +5,14 @@ services de passation de marchés — conçue pour le contexte RDC (mobile-first
 faible connectivité). Voir le [cahier des charges](./docs/Cahier_des_charges_Suivi_Passation_Marches_RDC.docx)
 et la [maquette interactive](./design/maquette.html) pour le détail fonctionnel.
 
+**Documents** (dossier `docs/`) :
+- [Guide utilisateur](./docs/Mpangi-PM_Guide_Utilisateur.docx) — mode d'emploi complet, écran par écran.
+- [Prospectus](./docs/Mpangi-PM_Prospectus.docx) — présentation destinée aux clients.
+- [Présentation PowerPoint](./docs/Mpangi-PM_Presentation.pptx) — support de démonstration.
+
+Ces trois documents contiennent des encadrés « 📷 Capture d'écran à insérer » à
+remplacer par de vraies captures de l'application avant diffusion.
+
 **Stack** : Next.js 14 (App Router) + TypeScript · Supabase (PostgreSQL, Auth, RLS) · Tailwind CSS · Vercel.
 
 ## 1. Créer le projet Supabase
