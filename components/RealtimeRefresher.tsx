@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
-const WATCHED_TABLES = ["contracts", "payments", "bidders", "notifications"] as const;
+const WATCHED_TABLES = ["contracts", "payments", "bidders", "notifications", "contract_comments", "audit_logs"] as const;
 
 /**
  * Écoute les changements Supabase Realtime sur les tables clés et rafraîchit

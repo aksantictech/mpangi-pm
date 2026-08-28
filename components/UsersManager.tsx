@@ -10,8 +10,8 @@ import {
   toggleUserArchived,
   updateUserPassword,
   updateUserPermissions,
-  PERMISSION_KEYS,
 } from "@/app/actions/org";
+import { PERMISSION_KEYS } from "@/lib/permissions";
 import { formatDate } from "@/lib/format";
 import type { Department, Profile } from "@/types/database";
 

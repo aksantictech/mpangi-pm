@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { updateUserPermissions, PERMISSION_KEYS } from "@/app/actions/org";
+import { updateUserPermissions } from "@/app/actions/org";
+import { PERMISSION_KEYS } from "@/lib/permissions";
 import type { Profile } from "@/types/database";
 
 const LABELS: Record<(typeof PERMISSION_KEYS)[number], string> = {

@@ -7,8 +7,10 @@ import { PaymentForm } from "@/components/PaymentForm";
 import { BidderForm } from "@/components/BidderForm";
 import { SetWinnerButton } from "@/components/SetWinnerButton";
 import { PrintButton } from "@/components/PrintButton";
+import { ReminderButton } from "@/components/ReminderButton";
+import { CommentsSection } from "@/components/CommentsSection";
 import { formatAmount, formatDate } from "@/lib/format";
-import type { AuditLog, Bidder, ContractWithDelay, Payment, Provider } from "@/types/database";
+import type { AuditLog, Bidder, ContractComment, ContractWithDelay, Payment, Provider } from "@/types/database";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +19,13 @@ const ACTION_LABELS: Record<string, string> = {
   changement_statut: "Changement de statut",
   changement_responsable: "Changement de responsable",
   modification_dates_montants: "Modification des dates ou montants",
+  modification_intitule_categorie: "Intitulé ou catégorie modifié(e)",
+  modification_observations: "Observations modifiées",
   paiement_enregistre: "Paiement enregistré",
+  soumissionnaire_ajoute: "Soumissionnaire ajouté",
+  gagnant_designe: "Gagnant désigné",
+  rappel_envoye: "Rappel envoyé au responsable",
+  commentaire_ajoute: "Commentaire ajouté",
 };
 
 export default async function ContractDetailPage({ params }: { params: { id: string } }) {
@@ -35,12 +43,19 @@ export default async function ContractDetailPage({ params }: { params: { id: str
 
   const c = contract as ContractWithDelay;
 
-  const [{ data: bidders }, { data: payments }, { data: logs }, { data: providers }] = await Promise.all([
+  const [{ data: bidders }, { data: payments }, { data: logs }, { data: providers }, { data: comments }] = await Promise.all([
     supabase.from("bidders").select("*").eq("contract_id", c.id).order("offer_amount", { ascending: true }),
     supabase.from("payments").select("*").eq("contract_id", c.id).order("payment_date", { ascending: false }),
-    supabase.from("audit_logs").select("*").eq("contract_id", c.id).order("created_at", { ascending: false }).limit(10),
+    supabase.from("audit_logs").select("*").eq("contract_id", c.id).order("created_at", { ascending: false }).limit(20),
     supabase.from("providers").select("*").eq("active", true).order("name"),
+    supabase
+      .from("contract_comments")
+      .select("*, profiles:user_id(full_name)")
+      .eq("contract_id", c.id)
+      .order("created_at", { ascending: true }),
   ]);
+
+  const canRemind = c.delay_bucket === "en_retard" || c.delay_bucket === "critique";
 
   return (
     <div className="flex flex-col gap-4">
@@ -67,7 +82,10 @@ export default async function ContractDetailPage({ params }: { params: { id: str
           />
           <Stat label="Responsable principal" value={c.responsibles?.full_name ?? "—"} mono={false} />
           <Stat label="Solde restant" value={formatAmount(c.balance, c.currency)} critical={c.balance > 0} />
-          <PrintButton label="Imprimer" />
+          <div className="flex items-end gap-2">
+            {canRemind && <ReminderButton contractId={c.id} />}
+            <PrintButton label="Imprimer" />
+          </div>
         </div>
       </div>
 
@@ -159,6 +177,11 @@ export default async function ContractDetailPage({ params }: { params: { id: str
           )}
         </div>
       </div>
+
+      <CommentsSection
+        contractId={c.id}
+        comments={(comments ?? []) as (ContractComment & { profiles: { full_name: string } | null })[]}
+      />
 
       <div className="rounded-md border border-border bg-surface shadow-card">
         <div className="border-b border-border px-4 py-3">

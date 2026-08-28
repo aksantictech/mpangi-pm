@@ -165,6 +165,14 @@ export interface NotificationRow {
   created_at: string;
 }
 
+export interface ContractComment {
+  id: string;
+  contract_id: string;
+  user_id: string | null;
+  message: string;
+  created_at: string;
+}
+
 export interface AuditLog {
   id: string;
   contract_id: string | null;

@@ -33,7 +33,13 @@ const ACTION_LABELS: Record<string, string> = {
   changement_statut: "Changement de statut",
   changement_responsable: "Changement de responsable",
   modification_dates_montants: "Modification des dates ou montants",
+  modification_intitule_categorie: "Intitulé ou catégorie modifié(e)",
+  modification_observations: "Observations modifiées",
   paiement_enregistre: "Paiement enregistré",
+  soumissionnaire_ajoute: "Soumissionnaire ajouté",
+  gagnant_designe: "Gagnant désigné",
+  rappel_envoye: "Rappel envoyé au responsable",
+  commentaire_ajoute: "Commentaire ajouté",
 };
 
 const PERMISSIONS: { role: string; label: string; rights: string[] }[] = [

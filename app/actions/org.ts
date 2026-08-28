@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient, hasServiceRoleKey } from "@/lib/supabase/admin";
 import { friendlyErrorMessage } from "@/lib/errors";
+import { PERMISSION_KEYS } from "@/lib/permissions";
 import type { ActionResult } from "@/app/actions/contracts";
 
 async function requireAdmin() {
@@ -417,9 +418,6 @@ export async function updateUserPassword(profileId: string, formData: FormData):
 
   return { password };
 }
-
-export const PERMISSION_KEYS = ["contracts_write", "org_write", "types_write", "view_audit"] as const;
-export type PermissionKey = (typeof PERMISSION_KEYS)[number];
 
 /**
  * Permissions additionnelles accordées à un compte en plus de son rôle de
