@@ -417,3 +417,30 @@ export async function updateUserPassword(profileId: string, formData: FormData):
 
   return { password };
 }
+
+export const PERMISSION_KEYS = ["contracts_write", "org_write", "types_write", "view_audit"] as const;
+export type PermissionKey = (typeof PERMISSION_KEYS)[number];
+
+/**
+ * Permissions additionnelles accordées à un compte en plus de son rôle de
+ * base (ex. autoriser un "consultation" à saisir des marchés sans le
+ * promouvoir gestionnaire). Réservé à l'admin ; `manage_users` n'existe
+ * volontairement pas ici pour éviter toute escalade vers l'administration
+ * complète des comptes via une simple case à cocher.
+ */
+export async function updateUserPermissions(profileId: string, permissions: Record<string, boolean>): Promise<ActionResult> {
+  const guard = await requireAdmin();
+  if (!guard.ok) return { error: guard.error };
+
+  const supabase = createClient();
+  const cleaned: Record<string, boolean> = {};
+  for (const key of PERMISSION_KEYS) {
+    if (permissions[key]) cleaned[key] = true;
+  }
+
+  const { error } = await supabase.from("profiles").update({ extra_permissions: cleaned }).eq("id", profileId);
+  if (error) return { error: friendlyErrorMessage(error.message) };
+
+  revalidatePath("/admin");
+  return {};
+}

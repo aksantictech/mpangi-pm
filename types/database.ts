@@ -30,6 +30,7 @@ export interface Profile {
   email: string | null;
   role: AppRole;
   custom_role_label: string | null;
+  extra_permissions: Record<string, boolean>;
   department_id: string | null;
   phone: string | null;
   avatar_url: string | null;

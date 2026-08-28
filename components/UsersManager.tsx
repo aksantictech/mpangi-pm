@@ -9,9 +9,18 @@ import {
   toggleUserActive,
   toggleUserArchived,
   updateUserPassword,
+  updateUserPermissions,
+  PERMISSION_KEYS,
 } from "@/app/actions/org";
 import { formatDate } from "@/lib/format";
 import type { Department, Profile } from "@/types/database";
+
+const PERMISSION_LABELS: Record<(typeof PERMISSION_KEYS)[number], { label: string; hint: string }> = {
+  contracts_write: { label: "Saisir des marchés", hint: "créer/modifier marchés, paiements, soumissionnaires" },
+  org_write: { label: "Gérer l'organisation", hint: "services, responsables, fournisseurs" },
+  types_write: { label: "Gérer les types de marché", hint: "liste déroulante Type/Catégorie" },
+  view_audit: { label: "Voir le journal d'audit", hint: "onglet Administration → Journal d'audit" },
+};
 
 function UserRow({ user, departments }: { user: Profile; departments: Department[] }) {
   const router = useRouter();
@@ -25,6 +34,8 @@ function UserRow({ user, departments }: { user: Profile; departments: Department
     department_id: user.department_id ?? "",
   });
   const [roleLabel, setRoleLabel] = useState(user.custom_role_label ?? "");
+  const [permissions, setPermissions] = useState<Record<string, boolean>>(user.extra_permissions ?? {});
+  const [permissionsSaved, setPermissionsSaved] = useState(false);
   const [newPassword, setNewPassword] = useState("");
   const [passwordResult, setPasswordResult] = useState<string | null>(null);
   const [passwordLoading, setPasswordLoading] = useState(false);
@@ -54,6 +65,15 @@ function UserRow({ user, departments }: { user: Profile; departments: Department
     if (!result.error) await updateUserRoleLabel(user.id, roleLabel);
     setLoading(false);
     if (result.error) return setError(result.error);
+    router.refresh();
+  }
+
+  async function handleSavePermissions() {
+    setLoading(true);
+    setPermissionsSaved(false);
+    await updateUserPermissions(user.id, permissions);
+    setLoading(false);
+    setPermissionsSaved(true);
     router.refresh();
   }
 
@@ -145,6 +165,39 @@ function UserRow({ user, departments }: { user: Profile; departments: Department
                 {loading ? "Enregistrement…" : "Enregistrer"}
               </button>
               {error && <span className="text-xs text-crit-600">{error}</span>}
+            </div>
+
+            <div className="mt-4 border-t border-dashed border-border pt-3">
+              <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-text-faint">
+                Rôle : <span className="lowercase text-text">{user.role}</span> — permissions additionnelles
+              </div>
+              <div className="mb-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                {PERMISSION_KEYS.map((key) => (
+                  <label key={key} className="flex items-start gap-2 text-xs">
+                    <input
+                      type="checkbox"
+                      className="mt-0.5"
+                      checked={Boolean(permissions[key])}
+                      onChange={(e) => {
+                        setPermissionsSaved(false);
+                        setPermissions({ ...permissions, [key]: e.target.checked });
+                      }}
+                    />
+                    <span>
+                      <span className="font-medium">{PERMISSION_LABELS[key].label}</span>
+                      <span className="block text-[10.5px] text-text-faint">{PERMISSION_LABELS[key].hint}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+              <button
+                onClick={handleSavePermissions}
+                disabled={loading}
+                className="rounded-lg border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold hover:bg-surface-2 disabled:opacity-60"
+              >
+                {loading ? "…" : "Enregistrer les permissions"}
+              </button>
+              {permissionsSaved && <span className="ml-2 text-xs text-ok-600">Enregistré.</span>}
             </div>
 
             <div className="mt-4 border-t border-dashed border-border pt-3">

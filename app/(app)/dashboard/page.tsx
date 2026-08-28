@@ -16,14 +16,15 @@ export default async function DashboardPage() {
   } = await supabase.auth.getUser();
   const { data: me } = await supabase.from("profiles").select("role").eq("id", user?.id).single();
 
-  const [{ data: statsRows }, { data: contracts }] = await Promise.all([
+  const [{ data: statsRows }, { data: contracts }, { data: bidderRows }] = await Promise.all([
     supabase.rpc("dashboard_stats"),
     supabase
       .from("v_contracts_delay")
       .select(
-        "*, departments:department_id(id, name), responsibles:primary_responsible_id(id, full_name, profile_id)"
+        "*, departments:department_id(id, name), responsibles:primary_responsible_id(id, full_name, profile_id), contract_types:category_id(id, name)"
       )
       .order("due_date", { ascending: true }),
+    supabase.from("bidders").select("company_name, is_winner"),
   ]);
 
   const stats = (statsRows?.[0] as DashboardStats | undefined) ?? {
@@ -58,6 +59,38 @@ export default async function DashboardPage() {
     { key: "brouillon", label: "Brouillon", color: "bg-text-faint" },
   ];
   const total = rows.length || 1;
+
+  // Indicateurs calculés à partir des nouveaux champs du formulaire marché :
+  // type/catégorie, date de soumission de l'offre, soumissionnaires.
+  const byType = new Map<string, number>();
+  for (const c of rows) {
+    const label = c.contract_types?.name ?? "Non catégorisé";
+    byType.set(label, (byType.get(label) ?? 0) + 1);
+  }
+  const typeDistribution = Array.from(byType.entries()).sort((a, b) => b[1] - a[1]);
+
+  function avgDays(pairs: [string | null, string | null][]): number | null {
+    const diffs = pairs
+      .filter((p): p is [string, string] => Boolean(p[0] && p[1]))
+      .map(([a, b]) => (new Date(b).getTime() - new Date(a).getTime()) / 86_400_000)
+      .filter((d) => Number.isFinite(d) && d >= 0);
+    if (diffs.length === 0) return null;
+    return Math.round(diffs.reduce((s, d) => s + d, 0) / diffs.length);
+  }
+
+  const avgLaunchToSubmission = avgDays(rows.map((c) => [c.launch_date, c.submission_date]));
+  const avgSubmissionToSignature = avgDays(rows.map((c) => [c.submission_date, c.signature_date]));
+
+  const providerCounts = new Map<string, { total: number; won: number }>();
+  for (const b of bidderRows ?? []) {
+    const entry = providerCounts.get(b.company_name) ?? { total: 0, won: 0 };
+    entry.total += 1;
+    if (b.is_winner) entry.won += 1;
+    providerCounts.set(b.company_name, entry);
+  }
+  const topProviders = Array.from(providerCounts.entries())
+    .sort((a, b) => b[1].total - a[1].total)
+    .slice(0, 5);
 
   const role = me?.role ?? "consultation";
   const mine = role === "gestionnaire" ? rows.filter((c) => c.responsibles?.profile_id === user?.id) : [];
@@ -124,6 +157,19 @@ export default async function DashboardPage() {
         <KpiCard label="Solde restant à payer" value={formatAmount(stats.balance)} tone="warn" />
       </div>
 
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <KpiCard
+          label="Délai moyen lancement → soumission"
+          value={avgLaunchToSubmission !== null ? `${avgLaunchToSubmission} j` : "—"}
+          delta="entre l'appel d'offres et le dépôt des offres"
+        />
+        <KpiCard
+          label="Délai moyen soumission → signature"
+          value={avgSubmissionToSignature !== null ? `${avgSubmissionToSignature} j` : "—"}
+          delta="entre le dépôt des offres et la signature"
+        />
+      </div>
+
       <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-[1.3fr_1fr]">
         <div className="overflow-hidden rounded-md border border-border bg-surface shadow-card">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
@@ -170,6 +216,45 @@ export default async function DashboardPage() {
               </div>
             );
           })}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
+        <div className="rounded-md border border-border bg-surface p-4 shadow-card">
+          <h3 className="mb-3 text-[14.5px] font-semibold">Répartition par type de marché</h3>
+          {typeDistribution.length === 0 ? (
+            <p className="text-sm text-text-faint">Aucun marché catégorisé pour le moment.</p>
+          ) : (
+            typeDistribution.map(([label, count]) => (
+              <div key={label} className="mb-2.5 grid grid-cols-[1fr_auto] items-center gap-2.5 text-xs">
+                <div className="flex items-center gap-2.5">
+                  <span className="w-28 flex-none truncate text-text-muted">{label}</span>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-surface-2">
+                    <div className="h-full rounded-full bg-violet-500" style={{ width: `${(count / total) * 100}%` }} />
+                  </div>
+                </div>
+                <span className="num text-text-muted">{count}</span>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="overflow-hidden rounded-md border border-border bg-surface shadow-card">
+          <div className="border-b border-border px-4 py-3">
+            <h3 className="text-[14.5px] font-semibold">Fournisseurs les plus sollicités</h3>
+          </div>
+          {topProviders.length === 0 ? (
+            <p className="px-4 py-6 text-sm text-text-faint">Aucun soumissionnaire enregistré pour le moment.</p>
+          ) : (
+            topProviders.map(([name, { total: t, won }]) => (
+              <div key={name} className="flex items-center justify-between border-b border-border px-4 py-2.5 last:border-0">
+                <span className="truncate text-[13px] font-semibold">{name}</span>
+                <span className="num flex-none text-xs text-text-muted">
+                  {t} offre{t > 1 ? "s" : ""} · <span className="text-violet-600">{won} gagnée{won > 1 ? "s" : ""}</span>
+                </span>
+              </div>
+            ))
+          )}
         </div>
       </div>
 
