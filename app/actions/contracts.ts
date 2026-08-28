@@ -26,6 +26,7 @@ export async function createContract(formData: FormData): Promise<ActionResult> 
     department_id: String(formData.get("department_id") ?? "") || null,
     primary_responsible_id: String(formData.get("primary_responsible_id") ?? ""),
     launch_date: String(formData.get("launch_date") ?? "") || null,
+    submission_date: String(formData.get("submission_date") ?? "") || null,
     signature_date: String(formData.get("signature_date") ?? "") || null,
     due_date: String(formData.get("due_date") ?? ""),
     duration_days: formData.get("duration_days") ? Number(formData.get("duration_days")) : null,

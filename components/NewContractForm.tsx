@@ -173,13 +173,17 @@ export function NewContractForm({
         </select>
       </label>
 
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
         <label className={field}>
-          Date de lancement
+          Date de lancement de l'offre
           <input type="date" name="launch_date" className={input} />
         </label>
         <label className={field}>
-          Date de signature
+          Date de soumission de l'offre
+          <input type="date" name="submission_date" className={input} />
+        </label>
+        <label className={field}>
+          Date de signature du contrat
           <input type="date" name="signature_date" className={input} />
         </label>
         <label className={field}>

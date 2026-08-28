@@ -79,8 +79,9 @@ export default async function ContractDetailPage({ params }: { params: { id: str
           <dl className="p-4">
             <Row k="Type / catégorie" v={c.contract_types?.name ?? "—"} />
             <Row k="Service concerné" v={c.departments?.name ?? "—"} />
-            <Row k="Date de lancement" v={formatDate(c.launch_date)} mono />
-            <Row k="Date de signature" v={formatDate(c.signature_date)} mono />
+            <Row k="Date de lancement de l'offre" v={formatDate(c.launch_date)} mono />
+            <Row k="Date de soumission de l'offre" v={formatDate(c.submission_date)} mono />
+            <Row k="Date de signature du contrat" v={formatDate(c.signature_date)} mono />
             <Row k="Durée prévue" v={c.duration_days ? `${c.duration_days} jours` : "—"} mono />
             <Row k="Responsable — contact" v={c.responsibles?.email ?? c.responsibles?.phone ?? "—"} />
             <Row k="Montant total" v={formatAmount(c.amount_total, c.currency)} mono />

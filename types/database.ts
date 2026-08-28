@@ -87,6 +87,7 @@ export interface Contract {
   department_id: string | null;
   primary_responsible_id: string;
   launch_date: string | null;
+  submission_date: string | null;
   signature_date: string | null;
   due_date: string;
   duration_days: number | null;
